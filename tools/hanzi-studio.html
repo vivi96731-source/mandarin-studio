@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字書寫與筆順教學工作坊 · 華語教學工作坊</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace']
+      },
+      colors: {
+        studio: {
+          50: '#f3f7fa',
+          100: '#e5eef4',
+          200: '#cce0ec',
+          500: '#2d6a8e',
+          600: '#245573',
+          700: '#1c435b',
+          800: '#163548',
+          900: '#0f2330'
+        },
+        jade: {
+          50: '#eefaf5',
+          100: '#d5f3e6',
+          500: '#1f8a65',
+          600: '#187051',
+          700: '#135941'
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+  /* 自訂捲軸與微調樣式 */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease-out; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  /* 工作單與習字帖列印專用樣式 */
+  @media print {
+    body * { visibility: hidden; }
+    body.print-hanzi #hz-print-area, body.print-hanzi #hz-print-area * { visibility: visible; }
+    body.print-hanzi #hz-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white !important;
+      color: black !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body:not(.print-hanzi) #ig-print-area, body:not(.print-hanzi) #ig-print-area * { visibility: visible; }
+    body:not(.print-hanzi) #ig-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white !important;
+      color: black !important;
+    }
+    .ig-sheet {
+      page-break-after: always;
+      border: 2px solid #1e293b !important;
+      box-shadow: none !important;
+      margin: 0 0 20px 0 !important;
+      background: white !important;
+      color: black !important;
+    }
+    .ig-sheet:last-child {
+      page-break-after: auto;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-studio-500 selection:text-white">
+  <header class="bg-gradient-to-r from-studio-900 via-studio-800 to-teal-900 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-teal-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-teal-400"></span>
+          MANDARIN TEACHING STUDIO · MODULE 06 · HANZI STUDIO
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">漢字書寫與筆順教學工作坊</h1>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <a href="../index.html" class="px-3.5 py-2 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/30 text-teal-100 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🏠 返回備課系統總入口</span>
+        </a>
+        <button id="themeToggle" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">深色模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+    <section id="tab-hanzi" class="space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Module 06 · Character Stroke & Writing Studio</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5">漢字書寫與筆順教學工作坊</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">互動筆順動畫拆解、電子白板學生描紅測驗、結構部首解析卡片，以及一鍵生成可列印／Word 匯出的田字格習字帖。</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a id="hz-moe-link" href="https://stroke-order.learningweb.moe.edu.tw/" target="_blank" rel="noopener noreferrer"
+            class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <span>🏛️ 國教院筆順學習網核對</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- ① 漢字輸入與單字切換列 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 no-print">
+        <div class="flex flex-col md:flex-row md:items-end gap-4">
+          <div class="flex-1">
+            <label for="hz-input" class="block text-sm font-bold mb-2">輸入教學單字或生詞（自動過濾中文字並生成切換字卡）</label>
+            <div class="flex gap-2">
+              <input id="hz-input" type="text" value="計畫學習吃飯愛寫漢字" placeholder="例如：計畫、學習、吃飯、愛..."
+                class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+              <button type="button" id="hz-load-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer shrink-0">
+                ✦ 載入字卡
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setHanziPreset('計畫')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">示範：計畫</button>
+            <button type="button" onclick="setHanziPreset('學習漢字')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">示範：學習漢字</button>
+            <button type="button" onclick="setHanziPreset('吃飯旅遊愛')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">示範：吃飯旅遊愛</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">點選下方字卡切換當前演示漢字：</div>
+          <div id="hz-char-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- ② 互動筆順演示 + 描紅測驗 + 結構教學卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
+        <!-- 左側：互動筆順畫布與控制台 (6 cols) -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold">② 互動筆順演示與電子白板描紅</h3>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+              <button type="button" id="hz-mode-demo" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition cursor-pointer">
+                🎬 教學演示
+              </button>
+              <button type="button" id="hz-mode-quiz" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+                ✍️ 學生描紅測驗
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center">
+            <div id="hz-canvas-wrapper" class="relative w-[270px] h-[270px] sm:w-[300px] sm:h-[300px] rounded-2xl border-2 border-rose-500/80 bg-amber-50/30 dark:bg-slate-950 shadow-inner overflow-hidden select-none">
+              <svg id="hz-grid-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 300"></svg>
+              <div id="hz-writer-target" class="relative w-full h-full flex items-center justify-center"></div>
+              <canvas id="hz-fallback-canvas" class="hidden absolute inset-0 w-full h-full"></canvas>
+              <div id="hz-stroke-badge" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 shadow-sm pointer-events-none">
+                第 0 / 0 畫
+              </div>
+            </div>
+
+            <div id="hz-quiz-status" class="hidden mt-3 w-full max-w-[300px] px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-center text-xs font-bold text-amber-900 dark:text-amber-200">
+              請用滑鼠或觸控筆在格子內依正確筆順描寫「<span id="hz-quiz-char"></span>」
+            </div>
+          </div>
+
+          <div id="hz-demo-controls" class="space-y-3">
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" id="hz-btn-play" class="py-2.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                ▶ 播放全字
+              </button>
+              <button type="button" id="hz-btn-pause" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">
+                ⏸ 暫停／繼續
+              </button>
+              <button type="button" id="hz-btn-prev" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">
+                ⏮ 上一筆
+              </button>
+              <button type="button" id="hz-btn-next" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer">
+                ⏭ 下一筆
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="hz-speed" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">動畫速度</label>
+                <select id="hz-speed" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-bold">
+                  <option value="0.5">🐢 慢速教學 (0.5x)</option>
+                  <option value="1" selected>🚶 正常速度 (1.0x)</option>
+                  <option value="2">🐇 快速預覽 (2.0x)</option>
+                </select>
+              </div>
+              <div>
+                <label for="hz-grid-type" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">格線樣式</label>
+                <select id="hz-grid-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-bold">
+                  <option value="tian" selected>田字格</option>
+                  <option value="mi">米字格</option>
+                  <option value="jiu">九宮格</option>
+                  <option value="none">無格線</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="hz-opt-outline" type="checkbox" checked class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+                <span>輪廓描紅底圖</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="hz-opt-radical" type="checkbox" checked class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+                <span>偏旁部首高亮</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="hz-opt-numbers" type="checkbox" checked class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+                <span>起筆順序數字</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="hz-quiz-controls" class="hidden pt-2">
+            <button type="button" id="hz-btn-quiz-reset" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              🔄 重新開始描紅測驗
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側：漢字結構、部首與筆順規則教學卡片 (6 cols) -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">③ 漢字結構、部首與筆順規則教學卡片</h3>
+            <span id="hz-db-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">內建教學解析</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">部首</div>
+              <input id="hz-meta-radical" type="text" class="w-full mt-1 bg-transparent font-extrabold text-base text-rose-600 dark:text-rose-400 focus:outline-none border-b border-transparent focus:border-rose-400">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">總筆畫數</div>
+              <input id="hz-meta-strokes" type="text" class="w-full mt-1 bg-transparent font-extrabold text-base text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-rose-400">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">拼音 / 注音</div>
+              <input id="hz-meta-phonetic" type="text" class="w-full mt-1 bg-transparent font-extrabold text-sm text-indigo-600 dark:text-indigo-400 focus:outline-none border-b border-transparent focus:border-rose-400">
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">間架結構</div>
+              <input id="hz-meta-structure" type="text" class="w-full mt-1 bg-transparent font-extrabold text-sm text-emerald-700 dark:text-emerald-400 focus:outline-none border-b border-transparent focus:border-rose-400">
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 space-y-1.5">
+            <label for="hz-meta-rule" class="block text-xs font-extrabold text-indigo-800 dark:text-indigo-300">📏 適用筆順規則與書寫順序</label>
+            <textarea id="hz-meta-rule" rows="2" class="w-full bg-transparent text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 space-y-1.5">
+            <label for="hz-meta-tip" class="block text-xs font-extrabold text-amber-800 dark:text-amber-300">💡 易錯筆畫提醒與教學記憶口訣</label>
+            <textarea id="hz-meta-tip" rows="3" class="w-full bg-transparent text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">常用詞彙搭配：</span>
+            <input id="hz-meta-words" type="text" class="flex-1 bg-transparent text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 focus:outline-none">
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 可列印／下載的「漢字描紅練習單（田字格／米字格習字帖）」生成器 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+          <div>
+            <h3 class="text-base font-bold">④ 漢字描紅練習單（田字格／米字格習字帖）生成器</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">輸入本課生詞，自動產生包含字頭示範、淺灰描紅與空白練習格的簡潔 A4 習字帖，可直接列印或匯出 Word。</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="hz-print-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-rose-600 dark:hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <span>🖨️ 列印 / 另存 PDF 習字帖</span>
+            </button>
+            <button type="button" id="hz-word-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <span>📄 下載可編輯 Word (.doc)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 習字帖參數控制列（已精簡，僅保留拼音顯示選項） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 no-print">
+          <div class="sm:col-span-2">
+            <label for="hz-sheet-words" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">練習生詞／漢字清單</label>
+            <input id="hz-sheet-words" type="text" value="計畫、學習、吃飯" placeholder="例如：計畫、學習、吃飯"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-bold">
+          </div>
+          <div>
+            <label for="hz-sheet-grid" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">習字格樣式</label>
+            <select id="hz-sheet-grid" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold">
+              <option value="tian" selected>田字格</option>
+              <option value="mi">米字格</option>
+            </select>
+          </div>
+          <div>
+            <label for="hz-sheet-trace-count" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">每字描紅格數</label>
+            <select id="hz-sheet-trace-count" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold">
+              <option value="2">2 格描紅</option>
+              <option value="3" selected>3 格描紅</option>
+              <option value="4">4 格描紅</option>
+            </select>
+          </div>
+          <div>
+            <label for="hz-sheet-blank-count" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">每字空白練習格數</label>
+            <select id="hz-sheet-blank-count" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold">
+              <option value="5">5 格空白</option>
+              <option value="6" selected>6 格空白</option>
+              <option value="8">8 格空白</option>
+              <option value="10">10 格空白</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-5 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input id="hz-sheet-show-phonetic" type="checkbox" checked class="w-4 h-4 rounded text-rose-600">
+              <span>顯示拼音與注音標示</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- A4 習字帖即時預覽區（簡潔版面：大型字頭示範格 + 描紅格 + 空白格） -->
+        <div id="hz-print-area" class="p-5 sm:p-8 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-inner space-y-5">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    <p>華語教學工作坊 · 數位備課系統 ｜ 本工具於瀏覽器本機運作，無須上傳任何教學資料。</p>
+  </footer>
+
+  <div id="globalToast" role="status" aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2">
+    已複製到剪貼簿
+  </div>
+
+<script>
+// 共用工具函式：Toast 通知、無阻礙剪貼簿複製、HTML 轉義、分頁切換與深色模式
+// =========================================================
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+
+function showToast(msg, isWarn = false) {
+  const toast = $('globalToast');
+  toast.textContent = msg;
+  if (isWarn) {
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-amber-600 text-white text-sm font-bold shadow-xl transition-all duration-200 opacity-100 translate-y-0';
+  } else {
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950 text-sm font-bold shadow-xl transition-all duration-200 opacity-100 translate-y-0';
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('opacity-100', 'translate-y-0');
+    toast.classList.add('opacity-0', 'translate-y-2');
+  }, 2400);
+}
+
+// 兼容 iFrame 環境的安全複製函式
+function copyTextSafe(text, successMsg = '已複製到剪貼簿！') {
+  if (!text || !text.trim()) {
+    showToast('目前沒有可複製的內容', true);
+    return false;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+
+  if (ok) {
+    showToast(successMsg);
+    return true;
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+      showToast('自動複製受限，請手動選取文字複製', true);
+    });
+    return true;
+  } else {
+    showToast('自動複製受限，請手動選取文字複製', true);
+    return false;
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+const TOOL_ROUTES = {
+  'tab-vocab': './vocab-prompt.html',
+  'tab-visual': './visual-prompt.html',
+  'tab-slides': './grammar-slides.html',
+  'tab-tbcl': './tbcl-checker.html',
+  'tab-infogap': './info-gap.html',
+  'tab-hanzi': './hanzi-studio.html'
+};
+function switchTab(targetId) {
+  if (TOOL_ROUTES[targetId]) window.location.href = TOOL_ROUTES[targetId];
+}
+
+// 深淺色模式切換
+const themeToggle = $('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  $('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  $('themeLabel').textContent = isDark ? '淺色模式' : '深色模式';
+});
+
+// =========================================================
+
+
+// 跨獨立頁面快速連動（透過 URL Query String 傳遞參數）
+function syncVocabToVisual() {
+  const word = $('v-word').value.trim();
+  const example = $('v-example').value.trim();
+  if (!word && !example) { showToast('請先輸入生詞或課本例句', true); return; }
+  const q = new URLSearchParams();
+  if (word) q.set('grammar', '生詞：' + word);
+  if (example) q.set('sentence', example);
+  window.location.href = './visual-prompt.html?' + q.toString();
+}
+function syncVocabToTbcl() {
+  const text = $('v-example').value.trim() || $('v-word').value.trim();
+  if (!text) { showToast('請先輸入生詞或課本例句', true); return; }
+  window.location.href = './tbcl-checker.html?text=' + encodeURIComponent(text);
+}
+function syncVocabToHanzi() {
+  const word = $('v-word').value.trim();
+  if (!word) { showToast('請先輸入「生詞」', true); return; }
+  window.location.href = './hanzi-studio.html?word=' + encodeURIComponent(word);
+}
+function syncVisualToSlides() {
+  const grammar = $('vis-grammar').value.trim().replace(/^生詞：/, '');
+  const sentence = $('vis-sentence').value.trim();
+  if (!grammar && !sentence) { showToast('請先輸入語法點或例句', true); return; }
+  const q = new URLSearchParams();
+  if (grammar) q.set('grammar', grammar);
+  if (sentence) q.set('example', sentence);
+  window.location.href = './grammar-slides.html?' + q.toString();
+}
+function syncSlidesToVisual() {
+  const grammar = $('sl-grammar').value.trim();
+  const example = $('sl-example').value.trim() || (typeof slides !== 'undefined' && slides[0] ? slides[0].example : '');
+  if (!grammar) { showToast('請先輸入語法點', true); return; }
+  const q = new URLSearchParams();
+  q.set('grammar', grammar);
+  if (example) q.set('sentence', example);
+  window.location.href = './visual-prompt.html?' + q.toString();
+}
+function syncSlidesToInfoGap() {
+  const grammar = $('sl-grammar').value.trim();
+  const levelMap = { '初級': 'A1', '中級': 'B1', '高級': 'B1' };
+  const q = new URLSearchParams();
+  if (grammar) q.set('grammar', grammar);
+  if (levelMap[$('sl-level').value]) q.set('level', levelMap[$('sl-level').value]);
+  window.location.href = './info-gap.html?' + q.toString();
+}
+function syncTbclOverlimitToHanzi() {
+  const text = $('tbcl-input').value.trim();
+  const maxLevel = Number($('tbcl-target-level').value);
+  if (!text) { showToast('請先輸入課文進行分析', true); return; }
+  const tokens = segmentChineseText(text);
+  const overWords = [...new Set(tokens.filter(t => t.type === 'word' && t.info.level > maxLevel).map(t => t.text))];
+  const targetStr = overWords.length > 0 ? overWords.join('、') : text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 8);
+  if (!targetStr) { showToast('未偵測到可練習的漢字', true); return; }
+  window.location.href = './hanzi-studio.html?word=' + encodeURIComponent(targetStr);
+}
+
+// 模組六邏輯：漢字書寫與筆順教學工作坊 (Character Stroke & Writing Studio)
+// =========================================================
+const hanziDict = {
+  '計': { radical: '言部 (7畫)', strokes: 9, phonetic: 'jì / ㄐㄧˋ', structure: '左右結構（左窄右寬）', rule: '先左後右：先寫左邊「言」部（點、橫、橫、橫、豎、橫折、橫），再寫右邊「十」（橫、豎）。', tip: '左邊「言」部的三橫要等距排列，最後的「口」略微內收；右邊「十」的豎畫要寫得挺直有力，略長於左半邊。', words: '計畫、計算、設計、計程車' },
+  '畫': { radical: '田部 (5畫)', strokes: 12, phonetic: 'huà / ㄏㄨㄚˋ', structure: '上中下結構', rule: '從上到下、先中間後兩邊：先寫上方「聿」字頭，中間「田」字框，最後寫外圍的「凵」（豎折、豎）。', tip: '中間「田」字不能寫得太寬，要能穩穩放進下方「凵」字框裡；注意最底下一筆是右邊的短豎。', words: '計畫、畫畫、圖畫、電影畫報' },
+  '學': { radical: '子部 (3畫)', strokes: 16, phonetic: 'xué / ㄒㄩㄝˊ', structure: '上中下結構', rule: '先中間後兩邊、從上到下：先寫中間「爻」，再寫左邊「臼」的筆畫，接著右邊，然後「冖」，最後寫下方「子」。', tip: '上方「𦥯」的筆畫較多，注意左右兩側要對稱包夾中間；禿寶蓋「冖」要寫寬一點，像屋頂一樣蓋住下方的「子」。', words: '學習、學生、學校、大學' },
+  '習': { radical: '羽部 (6畫)', strokes: 11, phonetic: 'xí / ㄒㄧˊ', structure: '上下結構', rule: '從上到下：先寫上方「羽」（左右兩個對稱組件），再寫下方「白」（撇、豎、橫折、橫、橫）。', tip: '上方「羽」的左右兩邊要寫得緊湊，兩個橫折鉤不要張得太開；下方「白」字要居中對齊，撐起整個字。', words: '學習、複習、預習、習慣' },
+  '吃': { radical: '口部 (3畫)', strokes: 6, phonetic: 'chī / ㄔ', structure: '左右結構（左小右大）', rule: '先左後右：先寫左邊「口」（豎、橫折、橫），再寫右邊「乞」（撇、橫、橫折彎鉤）。', tip: '左邊「口」字旁要寫在左上格偏小的位置；最後一筆「橫折彎鉤」要寫得舒展圓潤，向右上方勾出。', words: '吃飯、好吃、吃早餐、吃藥' },
+  '飯': { radical: '食部 (8畫)', strokes: 12, phonetic: 'fàn / ㄈㄢˋ', structure: '左右結構（左窄右寬）', rule: '先左後右：先寫左邊「飠」字旁（撇、點、點、橫折、橫、橫、豎提、點），再寫右邊「反」（撇、撇、橫撇、捺）。', tip: '正體字左邊「飠」共有 8 畫，注意中間有三橫，最後是「豎提」加一點；右邊「反」字的最後一捺要寫得長而平穩。', words: '吃飯、午飯、晚飯、炒飯' },
+  '愛': { radical: '心部 (4畫)', strokes: 13, phonetic: 'ài / ㄞˋ', structure: '上中下結構', rule: '從上到下：先寫爪字頭「爫」，接著禿寶蓋「冖」，中間寫「心」，最後寫下方「夂」（撇、橫撇、捺）。', tip: '正體字的「愛」中間有「心」（用心去愛），寫的時候要緊湊一些，避免整個字拉得太長；最下方「夂」的撇與捺要左右平衡。', words: '愛心、可愛、愛好、親愛的' },
+  '寫': { radical: '宀部 (3畫)', strokes: 15, phonetic: 'xiě / ㄒㄧㄝˇ', structure: '上下結構', rule: '從上到下：先寫寶蓋頭「宀」，再寫中間「舄」的複雜筆畫，最後寫底下的四點火「灬」。', tip: '中間部分的橫折鉤轉折要清楚，不可寫得太寬；底部的四點火「灬」第一點向左，其餘三點向右，要托住上方。', words: '寫字、書寫、寫作業、描寫' },
+  '漢': { radical: '水部 (3畫)', strokes: 14, phonetic: 'hàn / ㄏㄢˋ', structure: '左右結構（左窄右寬）', rule: '先左後右：先寫三點水「氵」（點、點、提），再寫右邊「𦰩」（草字頭、口、夫）。', tip: '三點水呈弧形排列，第三筆是「提」；右邊下方「夫」字的第一橫較短、第二橫較長，最後一捺要舒展。', words: '漢字、漢語、好漢、漢堡' },
+  '字': { radical: '子部 (3畫)', strokes: 6, phonetic: 'zì / ㄗˋ', structure: '上下結構', rule: '從上到下：先寫寶蓋頭「宀」（點、點、橫鉤），再寫下方「子」（橫撇、彎鉤、橫）。', tip: '寶蓋頭要寫得寬一點，把下面的「子」罩住；「子」的最後一橫要寫平、寫長，穿過中間的彎鉤。', words: '漢字、寫字、名字、生字' },
+  '旅': { radical: '方部 (4畫)', strokes: 10, phonetic: 'lǚ / ㄌㄩˇ', structure: '左右結構', rule: '先左後右：先寫左邊「方」（點、橫、橫折鉤、撇），再寫右邊（撇、橫、撇、豎提、撇、捺）。', tip: '注意右邊下方不是「氏」，而是「撇、豎提、撇、捺」，共四畫，筆順千萬不能寫錯。', words: '旅遊、旅行、旅館、旅客' },
+  '遊': { radical: '辵部 (4畫)', strokes: 12, phonetic: 'yóu / ㄧㄡˊ', structure: '半包圍結構（左下包圍）', rule: '先內後外：先寫裡面「斿」（左邊「方」＋右邊「𠫓」與「子」），最後寫外圍的走之底「辶」（點、橫折折撇、捺）。', tip: '「辶」部首一定要最後寫！最後一筆「平捺」要托住右上方的「斿」字。', words: '旅遊、游泳、遊戲、導遊' }
+};
+
+// 漢語拼音 → 臺灣注音符號精準轉換引擎（涵蓋所有聲母、韻母、結合韻、空韻、兒化與五聲調）
+function pinyinToZhuyin(pyRaw) {
+  if (!pyRaw) return '';
+  let s = pyRaw.trim().toLowerCase();
+  // 偵測聲調
+  let tone = '';
+  if (/[āēīōūǖ]/.test(s)) tone = '';
+  else if (/[áéíóúǘ]/.test(s)) tone = 'ˊ';
+  else if (/[ǎěǐǒǔǚ]/.test(s)) tone = 'ˇ';
+  else if (/[àèìòùǜ]/.test(s)) tone = 'ˋ';
+  else tone = '˙';
+
+  // 還原帶調母音為無調字母
+  const toneMap = {
+    'ā':'a','á':'a','ǎ':'a','à':'a',
+    'ē':'e','é':'e','ě':'e','è':'e',
+    'ī':'i','í':'i','ǐ':'i','ì':'i',
+    'ō':'o','ó':'o','ǒ':'o','ò':'o',
+    'ū':'u','ú':'u','ǔ':'u','ù':'u',
+    'ǖ':'v','ǘ':'v','ǚ':'v','ǜ':'v','ü':'v'
+  };
+  s = s.replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, ch => toneMap[ch] || ch);
+  // 若尾部有數字聲調 1-5
+  if (/[1-5]$/.test(s)) {
+    const tNum = s.slice(-1);
+    s = s.slice(0, -1);
+    tone = tNum === '1' ? '' : tNum === '2' ? 'ˊ' : tNum === '3' ? 'ˇ' : tNum === '4' ? 'ˋ' : '˙';
+  }
+
+  // 特殊獨立音節
+  if (s === 'er') return 'ㄦ' + tone;
+  if (s === 'ng' || s === 'n') return 'ㄣ' + tone;
+
+  // 聲母對照表（雙字母優先）
+  const initials = [
+    ['zh', 'ㄓ'], ['ch', 'ㄔ'], ['sh', 'ㄕ'],
+    ['b', 'ㄅ'], ['p', 'ㄆ'], ['m', 'ㄇ'], ['f', 'ㄈ'],
+    ['d', 'ㄉ'], ['t', 'ㄊ'], ['n', 'ㄋ'], ['l', 'ㄌ'],
+    ['g', 'ㄍ'], ['k', 'ㄎ'], ['h', 'ㄏ'],
+    ['j', 'ㄐ'], ['q', 'ㄑ'], ['x', 'ㄒ'],
+    ['r', 'ㄖ'], ['z', 'ㄗ'], ['c', 'ㄘ'], ['s', 'ㄙ']
+  ];
+
+  let iniZh = '';
+  let iniPy = '';
+  for (const [py, zh] of initials) {
+    if (s.startsWith(py)) {
+      iniPy = py;
+      iniZh = zh;
+      s = s.slice(py.length);
+      break;
+    }
+  }
+
+  // 零聲母 y / w 規則正規化
+  if (!iniPy) {
+    if (s.startsWith('yu')) s = 'v' + s.slice(2);
+    else if (s.startsWith('yi')) s = 'i' + s.slice(2);
+    else if (s.startsWith('y')) s = 'i' + s.slice(1);
+    else if (s.startsWith('wu')) s = 'u' + s.slice(2);
+    else if (s.startsWith('w')) s = 'u' + s.slice(1);
+  }
+
+  // j, q, x 後面的 u 實際上是 ü (v)
+  if ((iniPy === 'j' || iniPy === 'q' || iniPy === 'x') && s.startsWith('u')) {
+    s = 'v' + s.slice(1);
+  }
+
+  // 韻母簡寫還原
+  if (s === 'iu') s = 'iou';
+  if (s === 'ui') s = 'uei';
+  if (s === 'un') s = 'uen';
+  if (s === 'vn') s = 'ven';
+  if (iniPy && ['b','p','m','f'].includes(iniPy) && s === 'o') s = 'uo';
+
+  // 空韻：zhi, chi, shi, ri, zi, ci, si 的 i 不寫出 ㄧ
+  if (['zh','ch','sh','r','z','c','s'].includes(iniPy) && s === 'i') {
+    return iniZh + tone;
+  }
+
+  // 韻母對照表
+  const finalsMap = {
+    'a': 'ㄚ', 'o': 'ㄛ', 'e': 'ㄜ', 'ai': 'ㄞ', 'ei': 'ㄟ', 'ao': 'ㄠ', 'ou': 'ㄡ',
+    'an': 'ㄢ', 'en': 'ㄣ', 'ang': 'ㄤ', 'eng': 'ㄥ', 'ong': 'ㄨㄥ',
+    'i': 'ㄧ', 'ia': 'ㄧㄚ', 'ie': 'ㄧㄝ', 'iao': 'ㄧㄠ', 'iou': 'ㄧㄡ',
+    'ian': 'ㄧㄢ', 'in': 'ㄧㄣ', 'iang': 'ㄧㄤ', 'ing': 'ㄧㄥ', 'iong': 'ㄩㄥ',
+    'u': 'ㄨ', 'ua': 'ㄨㄚ', 'uo': 'ㄨㄛ', 'uai': 'ㄨㄞ', 'uei': 'ㄨㄟ',
+    'uan': 'ㄨㄢ', 'uen': 'ㄨㄣ', 'uang': 'ㄨㄤ', 'ueng': 'ㄨㄥ',
+    'v': 'ㄩ', 've': 'ㄩㄝ', 'van': 'ㄩㄢ', 'ven': 'ㄩㄣ'
+  };
+
+  const finZh = finalsMap[s] || s;
+  return iniZh + finZh + tone;
+}
+
+// 台灣常見習慣讀音覆寫表（避免陸音差異，如：垃圾、星期、微、和、法國、俄羅斯等）
+const twPronunciationOverride = {
+  '垃': 'lè', '圾': 'sè', '期': 'qí', '微': 'wéi', '企': 'qì', '危': 'wéi',
+  '法': 'fà', '俄': 'è', '亞': 'yà', '績': 'jī', '積': 'jī', '擊': 'jí',
+  '惜': 'xí', '息': 'xí', '夕': 'xì', '液': 'yè', '室': 'shì', '識': 'shì',
+  '適': 'shì', '飾': 'shì', '拭': 'shì', '釋': 'shì', '括': 'kuò', '蝸': 'guā',
+  '穴': 'xué', '血': 'xiě', '載': 'zài', '暫': 'zàn', '綜': 'zòng', '偽': 'wěi',
+  '委': 'wěi', '衛': 'wèi', '味': 'wèi', '未': 'wèi', '位': 'wèi', '為': 'wèi',
+  '播': 'bò', '波': 'bō', '玻': 'bō', '誰': 'shéi', '啥': 'shá', '這': 'zhè',
+  '那': 'nà', '哪': 'nǎ', '都': 'dōu', '得': 'dé', '地': 'dì', '的': 'de',
+  '了': 'le', '著': 'zhe', '過': 'guò', '嗎': 'ma', '呢': 'ne', '吧': 'ba'
+};
+
+// 離線常用字拼音備援表（若無網路或 CDN 未載入時仍能涵蓋高頻教學漢字）
+const offlineFallbackPinyin = {
+  '我':'wǒ','你':'nǐ','他':'tā','她':'tā','們':'men','好':'hǎo','是':'shì','不':'bù','有':'yǒu','在':'zài',
+  '人':'rén','這':'zhè','那':'nà','個':'gè','來':'lái','去':'qù','說':'shuō','看':'kàn','聽':'tīng','讀':'dú',
+  '買':'mǎi','賣':'mài','喝':'hē','水':'shuǐ','茶':'chá','書':'shū','家':'jiā','校':'xiào','師':'shī','生':'shēng',
+  '友':'yǒu','朋':'péng','爸':'bà','媽':'mā','哥':'gē','弟':'dì','姐':'jiě','妹':'mèi','天':'tiān','氣':'qì',
+  '今':'jīn','明':'míng','昨':'zuó','年':'nián','月':'yuè','日':'rì','星':'xīng','點':'diǎn','分':'fēn','現':'xiàn',
+  '早':'zǎo','午':'wǔ','晚':'wǎn','上':'shàng','下':'xià','中':'zhōng','大':'dà','小':'xiǎo','多':'duō','少':'shǎo',
+  '高':'gāo','興':'xìng','開':'kāi','心':'xīn','快':'kuài','樂':'lè','忙':'máng','累':'lèi','熱':'rè','冷':'lěng',
+  '貴':'guì','便':'pián','宜':'yí','錢':'qián','塊':'kuài','元':'yuán','車':'chē','路':'lù','走':'zǒu','跑':'pǎo',
+  '飛':'fēi','機':'jī','船':'chuán','店':'diàn','館':'guǎn','醫':'yī','院':'yuàn','藥':'yào','病':'bìng','體':'tǐ',
+  '頭':'tóu','眼':'yǎn','睛':'jīng','耳':'ěr','朵':'duǒ','口':'kǒu','手':'shǒu','腳':'jiǎo','衣':'yī','服':'fú',
+  '鞋':'xié','帽':'mào','紅':'hóng','黃':'huáng','藍':'lán','綠':'lǜ','白':'bái','黑':'hēi','花':'huā','草':'cǎo',
+  '樹':'shù','山':'shān','海':'hǎi','河':'hé','風':'fēng','雨':'yǔ','雪':'xuě','雲':'yún','太':'tài','陽':'yáng',
+  '星':'xīng','春':'chūn','夏':'xià','秋':'qiū','冬':'dōng','東':'dōng','西':'xī','南':'nán','北':'běi','左':'zuǒ',
+  '右':'yòu','前':'qián','後':'hòu','裡':'lǐ','外':'wài','旁':'páng','邊':'biān','間':'jiān','國':'guó','臺':'tái',
+  '台':'tái','灣':'wān','美':'měi','英':'yīng','日':'rì','韓':'hán','語':'yǔ','文':'wén','話':'huà','問':'wèn',
+  '題':'tí','答':'dá','對':'duì','錯':'cuò','真':'zhēn','假':'jiǎ','新':'xīn','舊':'jiù','長':'cháng','短':'duǎn',
+  '遠':'yuǎn','近':'jìn','難':'nán','易':'yì','重':'zhòng','輕':'qīng','香':'xiāng','甜':'tián','酸':'suān','苦':'kǔ',
+  '辣':'là','鹹':'xián','麵':'miàn','飯':'fàn','菜':'cài','肉':'ròu','魚':'yú','雞':'jī','蛋':'dàn','果':'guǒ',
+  '蘋':'píng','蕉':'jiāo','牛':'niú','奶':'nǎi','咖':'kā','啡':'fēi','酒':'jiǔ','湯':'tāng','碗':'wǎn','雙':'shuāng',
+  '筷':'kuài','子':'zi','杯':'bēi','盤':'pán','桌':'zhuō','椅':'yǐ','床':'chuáng','門':'mén','窗':'chuāng','燈':'dēng',
+  '電':'diàn','腦':'nǎo','視':'shì','話':'huà','網':'wǎng','照':'zhào','片':'piàn','影':'yǐng','音':'yīn','歌':'gē',
+  '唱':'chàng','跳':'tiào','舞':'wǔ','球':'qiú','泳':'yǒng','動':'dòng','運':'yùn','玩':'wán','戲':'xì','休':'xiū',
+  '息':'xí','睡':'shuì','覺':'jiào','起':'qǐ','洗':'xǐ','澡':'zǎo','穿':'chuān','戴':'dài','拿':'ná','放':'fàng',
+  '給':'gěi','送':'sòng','收':'shōu','找':'zhǎo','到':'dào','見':'jiàn','識':'shì','認':'rèn','知':'zhī','道':'dào',
+  '懂':'dǒng','想':'xiǎng','要':'yào','能':'néng','會':'huì','可':'kě','以':'yǐ','應':'yīng','該':'gāi','需':'xū',
+  '幫':'bāng','助':'zhù','請':'qǐng','謝':'xiè','客':'kè','氣':'qì','再':'zài','見':'jiàn','歡':'huān','迎':'yíng',
+  '祝':'zhù','福':'fú','平':'píng','安':'ān','順':'shùn','利':'lì','成':'chéng','功':'gōng','加':'jiā','油':'yóu'
+};
+
+function getCharPhoneticInfo(ch, contextWord = '') {
+  if (hanziDict[ch] && hanziDict[ch].phonetic) {
+    const parts = hanziDict[ch].phonetic.split('/').map(s => s.trim());
+    return { pinyin: parts[0] || '', zhuyin: parts[1] || pinyinToZhuyin(parts[0] || '') };
+  }
+
+  let py = '';
+  // 1. 優先檢查臺灣常見讀音覆寫表（若在詞語語境中則優先用 pinyinPro 結合詞語消歧義，否則用臺灣標準音）
+  if (twPronunciationOverride[ch]) {
+    py = twPronunciationOverride[ch];
+  } else if (typeof pinyinPro !== 'undefined' && pinyinPro.pinyin) {
+    try {
+      if (contextWord && contextWord.includes(ch) && contextWord.length > 1) {
+        const idx = contextWord.indexOf(ch);
+        const arr = pinyinPro.pinyin(contextWord, { type: 'array' });
+        if (arr && arr[idx]) py = arr[idx];
+      }
+      if (!py) {
+        py = pinyinPro.pinyin(ch);
+      }
+    } catch (e) {}
+  }
+
+  if (!py && offlineFallbackPinyin[ch]) {
+    py = offlineFallbackPinyin[ch];
+  }
+
+  if (!py) return { pinyin: '', zhuyin: '' };
+  const zy = pinyinToZhuyin(py);
+  return { pinyin: py, zhuyin: zy };
+}
+
+let hzChars = ['計', '畫', '學', '習', '吃', '飯', '愛', '寫', '漢', '字'];
+let hzCurrentChar = '計';
+let hzWriter = null;
+let hzMode = 'demo';
+let hzIsPaused = false;
+let hzTotalStrokes = 0;
+let hzCurrentStroke = 0;
+
+function extractChineseChars(str) {
+  const matches = str.match(/[\u4e00-\u9fa5]/g) || [];
+  return [...new Set(matches)];
+}
+
+function renderHanziGridSvg(svgEl, type) {
+  if (!svgEl) return;
+  if (type === 'none') {
+    svgEl.innerHTML = '';
+    return;
+  }
+  const strokeColor = '#fda4af';
+  let lines = '';
+  if (type === 'tian') {
+    lines = `
+      <line x1="150" y1="0" x2="150" y2="300" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+      <line x1="0" y1="150" x2="300" y2="150" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+    `;
+  } else if (type === 'mi') {
+    lines = `
+      <line x1="150" y1="0" x2="150" y2="300" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+      <line x1="0" y1="150" x2="300" y2="150" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+      <line x1="0" y1="0" x2="300" y2="300" stroke="${strokeColor}" stroke-width="1.2" stroke-dasharray="5,5" />
+      <line x1="300" y1="0" x2="0" y2="300" stroke="${strokeColor}" stroke-width="1.2" stroke-dasharray="5,5" />
+    `;
+  } else if (type === 'jiu') {
+    lines = `
+      <line x1="100" y1="0" x2="100" y2="300" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+      <line x1="200" y1="0" x2="200" y2="300" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+      <line x1="0" y1="100" x2="300" y2="100" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+      <line x1="0" y1="200" x2="300" y2="200" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="6,6" />
+    `;
+  }
+  svgEl.innerHTML = lines;
+}
+
+function updateHanziMetaCard(ch) {
+  const autoPhonetic = getCharPhoneticInfo(ch, $('hz-input').value);
+  const autoPhoneticStr = autoPhonetic.pinyin ? `${autoPhonetic.pinyin} / ${autoPhonetic.zhuyin}` : '（可點選補充拼音）';
+  const info = hanziDict[ch] || {
+    radical: '（可點選編輯補充）',
+    strokes: hzTotalStrokes || '—',
+    phonetic: autoPhoneticStr,
+    structure: '正體中文標準字形',
+    rule: '基本筆順原則：先橫後豎、先撇後捺、從上到下、從左到右、先外後內、先中間後兩邊。',
+    tip: `請觀察左側動畫演示「${ch}」的起筆位置與收筆方向，可點擊右上角「國教院筆順學習網核對」比對教育部標準字形。`,
+    words: `${ch}字`
+  };
+
+  $('hz-meta-radical').value = info.radical;
+  $('hz-meta-strokes').value = typeof info.strokes === 'number' ? `${info.strokes} 畫` : info.strokes;
+  $('hz-meta-phonetic').value = info.phonetic;
+  $('hz-meta-structure').value = info.structure;
+  $('hz-meta-rule').value = info.rule;
+  $('hz-meta-tip').value = info.tip;
+  $('hz-meta-words').value = info.words;
+  $('hz-db-badge').textContent = hanziDict[ch] ? '內建教學解析' : '通用筆順規則（可編輯）';
+
+  // 更新「國教院筆順學習網核對」按鈕提示，並確保點擊時複製當前漢字與開啟官方首頁
+  const moeLink = $('hz-moe-link');
+  if (moeLink) {
+    moeLink.href = 'https://stroke-order.learningweb.moe.edu.tw/';
+    moeLink.title = `開啟教育部國字標準字體筆順學習網，查詢「${ch}」`;
+  }
+}
+
+function drawFallbackCanvas(ch) {
+  const canvas = $('hz-fallback-canvas');
+  canvas.classList.remove('hidden');
+  canvas.width = 300;
+  canvas.height = 300;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 300, 300);
+  ctx.font = 'bold 210px "Noto Sans TC", "Microsoft JhengHei", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#f8fafc' : '#1e293b';
+  ctx.fillText(ch, 150, 162);
+  $('hz-stroke-badge').textContent = '標準字形預覽';
+}
+
+function initHanziWriterForChar(ch) {
+  hzCurrentChar = ch;
+  hzIsPaused = false;
+  hzCurrentStroke = 0;
+  hzTotalStrokes = 0;
+
+  const targetEl = $('hz-writer-target');
+  const fallbackCanvas = $('hz-fallback-canvas');
+  targetEl.innerHTML = '';
+  fallbackCanvas.classList.add('hidden');
+
+  renderHanziGridSvg($('hz-grid-svg'), $('hz-grid-type').value);
+  updateHanziMetaCard(ch);
+
+  const showOutline = $('hz-opt-outline').checked;
+  const highlightRadical = $('hz-opt-radical').checked;
+  const speed = Number($('hz-speed').value) || 1;
+  const isDark = document.documentElement.classList.contains('dark');
+
+  if (typeof HanziWriter === 'undefined') {
+    drawFallbackCanvas(ch);
+    return;
+  }
+
+  try {
+    hzWriter = HanziWriter.create('hz-writer-target', ch, {
+      charDataLoader: function(char, onComplete, onError) {
+        fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data-traditional@0.1/${encodeURIComponent(char)}.json`)
+          .then(res => res.ok ? res.json() : Promise.reject())
+          .then(data => {
+            if (data && data.strokes) moeCharVectorCache[char] = data.strokes;
+            onComplete(data);
+          })
+          .catch(() => {
+            fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(char)}.json`)
+              .then(res => res.json())
+              .then(onComplete)
+              .catch(onError);
+          });
+      },
+      width: 280,
+      height: 280,
+      padding: 16,
+      showOutline: showOutline,
+      showCharacter: hzMode === 'demo',
+      strokeColor: isDark ? '#f8fafc' : '#1e293b',
+      radicalColor: highlightRadical ? '#e11d48' : (isDark ? '#f8fafc' : '#1e293b'),
+      outlineColor: isDark ? '#334155' : '#cbd5e1',
+      highlightColor: '#f59e0b',
+      drawingColor: '#e11d48',
+      drawingWidth: 18,
+      strokeAnimationSpeed: speed,
+      delayBetweenStrokes: Math.round(280 / speed),
+      onLoadCharDataSuccess: function(data) {
+        hzTotalStrokes = data.strokes ? data.strokes.length : 0;
+        if (!hanziDict[ch] && hzTotalStrokes > 0) {
+          $('hz-meta-strokes').value = `${hzTotalStrokes} 畫`;
+        }
+        $('hz-stroke-badge').textContent = `第 0 / ${hzTotalStrokes} 畫`;
+        renderStrokeStartNumbers(data);
+
+        if (hzMode === 'demo') {
+          playFullHanziAnimation();
+        } else {
+          startHanziQuiz();
+        }
+      },
+      onLoadCharDataError: function() {
+        drawFallbackCanvas(ch);
+      }
+    });
+  } catch (e) {
+    drawFallbackCanvas(ch);
+  }
+}
+
+function renderStrokeStartNumbers(charData) {
+  const existing = document.getElementById('hz-num-overlay');
+  if (existing) existing.remove();
+  if (!$('hz-opt-numbers').checked || !charData || !charData.medians || hzMode !== 'demo') return;
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.id = 'hz-num-overlay';
+  svg.setAttribute('viewBox', '0 0 1024 1024');
+  svg.setAttribute('class', 'absolute inset-0 w-full h-full pointer-events-none p-[16px]');
+
+  charData.medians.forEach((strokeMedian, idx) => {
+    if (!strokeMedian || !strokeMedian[0]) return;
+    const [x, y] = strokeMedian[0];
+    const svgY = 900 - y;
+
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', x);
+    circle.setAttribute('cy', svgY);
+    circle.setAttribute('r', '26');
+    circle.setAttribute('fill', '#2563eb');
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x);
+    text.setAttribute('y', svgY + 9);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('fill', '#ffffff');
+    text.setAttribute('font-size', '28');
+    text.setAttribute('font-weight', 'bold');
+    text.setAttribute('font-family', 'sans-serif');
+    text.textContent = String(idx + 1);
+
+    svg.appendChild(circle);
+    svg.appendChild(text);
+  });
+
+  $('hz-writer-target').appendChild(svg);
+}
+
+function playFullHanziAnimation() {
+  if (!hzWriter || hzMode !== 'demo') return;
+  hzIsPaused = false;
+  hzCurrentStroke = 0;
+  hzWriter.animateCharacter({
+    onComplete: function() {
+      hzCurrentStroke = hzTotalStrokes;
+      $('hz-stroke-badge').textContent = `完成 (${hzTotalStrokes} / ${hzTotalStrokes} 畫)`;
+    }
+  });
+  $('hz-stroke-badge').textContent = `演示中 (共 ${hzTotalStrokes} 畫)`;
+}
+
+function stepHanziStroke(delta) {
+  if (!hzWriter || hzMode !== 'demo' || hzTotalStrokes === 0) return;
+  hzWriter.cancelQuiz();
+  hzCurrentStroke = Math.max(0, Math.min(hzTotalStrokes, hzCurrentStroke + delta));
+
+  hzWriter.hideCharacter();
+  for (let i = 0; i < hzCurrentStroke; i++) {
+    if (i === hzCurrentStroke - 1 && delta > 0) {
+      hzWriter.animateStroke(i);
+    } else {
+      hzWriter.showStroke(i);
+    }
+  }
+  $('hz-stroke-badge').textContent = `第 ${hzCurrentStroke} / ${hzTotalStrokes} 畫`;
+}
+
+function startHanziQuiz() {
+  if (!hzWriter) return;
+  const overlay = document.getElementById('hz-num-overlay');
+  if (overlay) overlay.remove();
+
+  $('hz-quiz-char').textContent = hzCurrentChar;
+  $('hz-quiz-status').classList.remove('hidden');
+  $('hz-quiz-status').textContent = `請在格子內依正確筆順描寫「${hzCurrentChar}」`;
+  $('hz-stroke-badge').textContent = `測驗：0 / ${hzTotalStrokes} 畫`;
+
+  hzWriter.quiz({
+    showHintAfterMisses: 2,
+    highlightOnComplete: true,
+    onMistake: function(strokeData) {
+      $('hz-quiz-status').textContent = `⚠️ 第 ${strokeData.strokeNum + 1} 畫筆順或方向不對喔，再試一次！`;
+    },
+    onCorrectStroke: function(strokeData) {
+      const done = strokeData.strokeNum + 1;
+      $('hz-stroke-badge').textContent = `測驗：${done} / ${hzTotalStrokes} 畫`;
+      $('hz-quiz-status').textContent = `👍 很好！已完成 ${done} / ${hzTotalStrokes} 畫`;
+    },
+    onComplete: function(summaryData) {
+      $('hz-stroke-badge').textContent = `🎉 測驗完成！`;
+      $('hz-quiz-status').textContent = `🎉 太棒了！你成功寫出「${hzCurrentChar}」（錯誤次數：${summaryData.totalMistakes} 次）`;
+      showToast(`太棒了！完成「${hzCurrentChar}」筆順描紅測驗！`);
+    }
+  });
+}
+
+function renderHanziCharTabs() {
+  const container = $('hz-char-tabs');
+  container.innerHTML = hzChars.map(ch => {
+    const isActive = ch === hzCurrentChar;
+    return `<button type="button" data-hz-char="${esc(ch)}"
+      class="w-11 h-11 rounded-xl font-black text-lg transition cursor-pointer flex items-center justify-center border-2 ${isActive
+        ? 'border-rose-600 bg-rose-600 text-white shadow-sm scale-105'
+        : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-rose-400'}">
+      ${esc(ch)}
+    </button>`;
+  }).join('');
+
+  container.querySelectorAll('[data-hz-char]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      initHanziWriterForChar(btn.dataset.hzChar);
+      renderHanziCharTabs();
+    });
+  });
+}
+
+function loadHanziInput(rawStr) {
+  const chars = extractChineseChars(rawStr);
+  if (chars.length === 0) {
+    showToast('請輸入至少一個正體或簡體中文字！', true);
+    return;
+  }
+  hzChars = chars;
+  hzCurrentChar = chars[0];
+  renderHanziCharTabs();
+  initHanziWriterForChar(hzCurrentChar);
+}
+
+function setHanziPreset(str) {
+  $('hz-input').value = str;
+  $('hz-sheet-words').value = str;
+  loadHanziInput(str);
+  renderHanziWorksheet();
+  showToast(`已切換示範生詞「${str}」`);
+}
+
+// 模組六事件綁定
+$('hz-load-btn').addEventListener('click', () => {
+  const val = $('hz-input').value;
+  loadHanziInput(val);
+  $('hz-sheet-words').value = val;
+  renderHanziWorksheet();
+  showToast('已更新漢字字卡與下方習字帖！');
+});
+
+$('hz-mode-demo').addEventListener('click', () => {
+  hzMode = 'demo';
+  $('hz-mode-demo').className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition cursor-pointer';
+  $('hz-mode-quiz').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+  $('hz-demo-controls').classList.remove('hidden');
+  $('hz-quiz-controls').classList.add('hidden');
+  $('hz-quiz-status').classList.add('hidden');
+  initHanziWriterForChar(hzCurrentChar);
+});
+
+$('hz-mode-quiz').addEventListener('click', () => {
+  hzMode = 'quiz';
+  $('hz-mode-quiz').className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm transition cursor-pointer';
+  $('hz-mode-demo').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+  $('hz-demo-controls').classList.add('hidden');
+  $('hz-quiz-controls').classList.remove('hidden');
+  initHanziWriterForChar(hzCurrentChar);
+});
+
+$('hz-btn-play').addEventListener('click', playFullHanziAnimation);
+$('hz-btn-pause').addEventListener('click', () => {
+  if (!hzWriter || hzMode !== 'demo') return;
+  if (hzIsPaused) {
+    hzWriter.resumeAnimation();
+    hzIsPaused = false;
+    showToast('繼續播放筆順動畫');
+  } else {
+    hzWriter.pauseAnimation();
+    hzIsPaused = true;
+    showToast('已暫停動畫');
+  }
+});
+$('hz-btn-prev').addEventListener('click', () => stepHanziStroke(-1));
+$('hz-btn-next').addEventListener('click', () => stepHanziStroke(1));
+$('hz-btn-quiz-reset').addEventListener('click', startHanziQuiz);
+
+// 國教院筆順學習網核對連結點擊時：複製當前漢字方便直接查詢，並正常開啟新分頁
+$('hz-moe-link').addEventListener('click', () => {
+  if (hzCurrentChar) {
+    copyTextSafe(hzCurrentChar, `已複製「${hzCurrentChar}」，正開啟國教院筆順學習網...`);
+  }
+});
+
+['hz-speed', 'hz-grid-type', 'hz-opt-outline', 'hz-opt-radical', 'hz-opt-numbers'].forEach(id => {
+  $(id).addEventListener('change', () => initHanziWriterForChar(hzCurrentChar));
+});
+
+// =========================================================
+// ④ 漢字描紅練習單（簡潔田字格／米字格習字帖）生成器
+// =========================================================
+// 教育部國字標準字體（MOE Standard Font）設定：
+// 優先使用「教育部標準楷書 (edukai) / TW-Kai / 標楷體 (DFKai-SB)」；
+// 並自動從台灣教育部標準筆順字庫 (cnchar-data / MOE stroke vector) 載入標準字形 SVG 路徑作為跨平台保證。
+const moeCharVectorCache = {};
+
+async function fetchMoeCharStrokes(ch) {
+  if (moeCharVectorCache[ch] !== undefined) return moeCharVectorCache[ch];
+  try {
+    // 優先讀取台灣正體/教育部標準字形向量資料源
+    const res = await fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data-traditional@0.1/${encodeURIComponent(ch)}.json`);
+    if (res.ok) {
+      const data = await res.json();
+      moeCharVectorCache[ch] = data.strokes || null;
+      return moeCharVectorCache[ch];
+    }
+  } catch (e) {}
+  moeCharVectorCache[ch] = null;
+  return null;
+}
+
+function buildGridCellSvg(charText, gridType, mode) {
+  const diagLines = gridType === 'mi'
+    ? `<line x1="0" y1="0" x2="100" y2="100" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,3"/>
+       <line x1="100" y1="0" x2="0" y2="100" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,3"/>`
+    : '';
+
+  const fillCol = mode === 'model' ? '#0f172a' : '#cbd5e1';
+  const strokes = charText ? moeCharVectorCache[charText] : null;
+  let charElement = '';
+
+  if (charText && (mode === 'model' || mode === 'trace')) {
+    if (strokes && strokes.length > 0) {
+      // 使用台灣正體／教育部標準字形筆畫向量（座標 1024x1024 Y軸翻轉至 100x100 田字格置中）
+      const paths = strokes.map(d => `<path d="${d}" fill="${fillCol}"/>`).join('');
+      charElement = `<g transform="translate(8, 84) scale(0.082, -0.082)">${paths}</g>`;
+    } else {
+      // 系統字體優先：教育部標準楷書 (edukai / TW-Kai) -> 標楷體 (DFKai-SB / BiauKai)
+      charElement = `<text x="50" y="73" text-anchor="middle" font-size="68" font-weight="normal" fill="${fillCol}" font-family="'教育部標準楷書', 'TW-Kai', 'edukai', '標楷體', 'DFKai-SB', 'BiauKai', serif">${esc(charText)}</text>`;
+    }
+  }
+
+  const borderStyle = mode === 'model' ? 'border: 2px solid #0f172a; background: #f8fafc;' : 'border: 1.5px solid #64748b; background: #ffffff;';
+
+  return `<div style="width: 76px; height: 76px; ${borderStyle} box-sizing: border-box; flex-shrink: 0;">
+    <svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;">
+      <line x1="50" y1="0" x2="50" y2="100" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,3"/>
+      <line x1="0" y1="50" x2="100" y2="50" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,3"/>
+      ${diagLines}
+      ${charElement}
+    </svg>
+  </div>`;
+}
+
+function renderHanziWorksheet() {
+  const rawWords = $('hz-sheet-words').value.trim() || '計畫、學習';
+  const chars = extractChineseChars(rawWords);
+  const gridType = $('hz-sheet-grid').value;
+  const traceCount = Number($('hz-sheet-trace-count').value);
+  const blankCount = Number($('hz-sheet-blank-count').value);
+  const showPhonetic = $('hz-sheet-show-phonetic').checked;
+
+  const printArea = $('hz-print-area');
+  if (chars.length === 0) {
+    printArea.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">請輸入要練習的漢字或生詞</p>`;
+    return;
+  }
+
+  const rowsHtml = chars.map(ch => {
+    const ph = getCharPhoneticInfo(ch, rawWords);
+    const cells = [];
+    cells.push(buildGridCellSvg(ch, gridType, 'model'));
+    for (let i = 0; i < traceCount; i++) cells.push(buildGridCellSvg(ch, gridType, 'trace'));
+    for (let i = 0; i < blankCount; i++) cells.push(buildGridCellSvg('', gridType, 'blank'));
+
+    return `
+      <div class="border-b border-slate-200 pb-3.5 last:border-b-0 flex flex-wrap items-center gap-3">
+        ${showPhonetic ? `
+          <div class="w-24 text-center shrink-0 flex flex-col items-center justify-center px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
+            <span class="text-sm font-extrabold font-mono text-slate-800 leading-tight">${ph.pinyin ? esc(ph.pinyin) : '—'}</span>
+            <span class="text-xs font-bold text-rose-700 mt-0.5 leading-tight">${ph.zhuyin ? esc(ph.zhuyin) : ''}</span>
+          </div>
+        ` : ''}
+        <div class="flex flex-wrap gap-1.5">
+          ${cells.join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  printArea.innerHTML = `
+    <div class="flex flex-wrap items-end justify-between gap-2 border-b-2 border-slate-900 pb-3">
+      <div>
+        <h4 class="text-lg sm:text-xl font-black tracking-wide text-slate-900">華語漢字書寫練習單（${gridType === 'mi' ? '米字格' : '田字格'}習字帖）</h4>
+        <p class="text-xs text-slate-600 mt-0.5">練習詞彙：${esc(rawWords)}</p>
+      </div>
+      <div class="text-xs text-slate-700 font-bold">
+        姓名：______________　　日期：____ / ____
+      </div>
+    </div>
+    <div class="space-y-3.5 pt-1">
+      ${rowsHtml}
+    </div>
+  `;
+
+  // 若尚有未快取的字元，背景載入台灣正體／教育部標準字形向量並自動更新
+  const uncached = chars.filter(ch => moeCharVectorCache[ch] === undefined);
+  if (uncached.length > 0) {
+    Promise.all(uncached.map(ch => fetchMoeCharStrokes(ch))).then(() => {
+      if (uncached.some(ch => moeCharVectorCache[ch])) {
+        renderHanziWorksheet();
+      }
+    });
+  }
+}
+
+['hz-sheet-words', 'hz-sheet-grid', 'hz-sheet-trace-count', 'hz-sheet-blank-count', 'hz-sheet-show-phonetic'].forEach(id => {
+  $(id).addEventListener('input', renderHanziWorksheet);
+  $(id).addEventListener('change', renderHanziWorksheet);
+});
+
+$('hz-print-btn').addEventListener('click', () => {
+  document.body.classList.add('print-hanzi');
+  window.print();
+  setTimeout(() => document.body.classList.remove('print-hanzi'), 500);
+});
+
+$('hz-word-btn').addEventListener('click', () => {
+  const rawWords = $('hz-sheet-words').value.trim() || '計畫、學習';
+  const chars = extractChineseChars(rawWords);
+  const traceCount = Number($('hz-sheet-trace-count').value);
+  const blankCount = Number($('hz-sheet-blank-count').value);
+  const showPhonetic = $('hz-sheet-show-phonetic').checked;
+
+  if (chars.length === 0) {
+    showToast('請輸入要匯出的漢字', true);
+    return;
+  }
+
+  const wordRows = chars.map(ch => {
+    const ph = getCharPhoneticInfo(ch, rawWords);
+    const tdCells = [];
+    if (showPhonetic) {
+      tdCells.push(`<td style="width:82px;text-align:center;font-size:10pt;font-weight:bold;color:#333;padding:4px;line-height:1.3;">${ph.pinyin ? `${esc(ph.pinyin)}<br><span style="color:#be123c;">${esc(ph.zhuyin)}</span>` : ''}</td>`);
+    }
+    tdCells.push(`<td style="width:72px;height:72px;border:2px solid #000;background:#f3f4f6;text-align:center;vertical-align:middle;font-family:'教育部標準楷書','TW-Kai','edukai','標楷體','DFKai-SB',serif;font-size:36pt;font-weight:normal;color:#000;">${esc(ch)}</td>`);
+    for (let i = 0; i < traceCount; i++) {
+      tdCells.push(`<td style="width:72px;height:72px;border:1px solid #666;text-align:center;vertical-align:middle;font-family:'教育部標準楷書','TW-Kai','edukai','標楷體','DFKai-SB',serif;font-size:36pt;font-weight:normal;color:#cccccc;">${esc(ch)}</td>`);
+    }
+    for (let i = 0; i < blankCount; i++) {
+      tdCells.push(`<td style="width:72px;height:72px;border:1px solid #666;text-align:center;vertical-align:middle;">&nbsp;</td>`);
+    }
+    return `<table style="border-collapse:collapse;margin-bottom:12px;"><tr>${tdCells.join('')}</tr></table>`;
+  }).join('');
+
+  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>漢字書寫練習單</title></head>
+    <body style="font-family:'Microsoft JhengHei',serif;">
+      <h2 style="border-bottom:2px solid #000;padding-bottom:6px;">華語漢字書寫練習單（習字帖）</h2>
+      <p style="font-size:11pt;">練習詞彙：${esc(rawWords)}　　姓名：____________　　日期：____ / ____</p>
+      ${wordRows}
+    </body></html>`;
+
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+  downloadBlob(`漢字描紅習字帖_${chars.slice(0, 4).join('')}.doc`, blob);
+  showToast('已下載可編輯 Word (.doc) 漢字習字帖！');
+});
+
+// 初始化模組六
+renderHanziCharTabs();
+initHanziWriterForChar('計');
+renderHanziWorksheet();
+
+(function() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('word')) {
+    const w = p.get('word');
+    $('hz-input').value = w;
+    $('hz-sheet-words').value = w;
+    loadHanziInput(w);
+    renderHanziWorksheet();
+  }
+})();
+
+</script>
+</body>
+</html>

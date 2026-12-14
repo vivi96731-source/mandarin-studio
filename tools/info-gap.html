@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 資訊差互動工作單生成器 · 華語教學工作坊</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace']
+      },
+      colors: {
+        studio: {
+          50: '#f3f7fa',
+          100: '#e5eef4',
+          200: '#cce0ec',
+          500: '#2d6a8e',
+          600: '#245573',
+          700: '#1c435b',
+          800: '#163548',
+          900: '#0f2330'
+        },
+        jade: {
+          50: '#eefaf5',
+          100: '#d5f3e6',
+          500: '#1f8a65',
+          600: '#187051',
+          700: '#135941'
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+  /* 自訂捲軸與微調樣式 */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease-out; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  /* 工作單與習字帖列印專用樣式 */
+  @media print {
+    body * { visibility: hidden; }
+    body.print-hanzi #hz-print-area, body.print-hanzi #hz-print-area * { visibility: visible; }
+    body.print-hanzi #hz-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white !important;
+      color: black !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body:not(.print-hanzi) #ig-print-area, body:not(.print-hanzi) #ig-print-area * { visibility: visible; }
+    body:not(.print-hanzi) #ig-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white !important;
+      color: black !important;
+    }
+    .ig-sheet {
+      page-break-after: always;
+      border: 2px solid #1e293b !important;
+      box-shadow: none !important;
+      margin: 0 0 20px 0 !important;
+      background: white !important;
+      color: black !important;
+    }
+    .ig-sheet:last-child {
+      page-break-after: auto;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-studio-500 selection:text-white">
+  <header class="bg-gradient-to-r from-studio-900 via-studio-800 to-teal-900 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-teal-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-teal-400"></span>
+          MANDARIN TEACHING STUDIO · MODULE 05 · INFO GAP
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">Information Gap 資訊差互動工作單生成器</h1>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <a href="../index.html" class="px-3.5 py-2 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/30 text-teal-100 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🏠 返回備課系統總入口</span>
+        </a>
+        <button id="themeToggle" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">深色模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+    <section id="tab-infogap" class="space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Module 05 · Information Gap Worksheet Generator</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Information Gap（資訊差）互動工作單生成器</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">自動生成 Student A 與 Student B 互補資訊配對學習單，內建 5 大教學情境與自訂編輯表格，支援一鍵列印 PDF 與匯出 Word (.doc)。</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" id="ig-print-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <span>🖨️ 列印 / 另存 PDF (A/B 自動分頁)</span>
+          </button>
+          <button type="button" id="ig-export-word" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <span>📄 下載可編輯 Word (.doc)</span>
+          </button>
+          <button type="button" id="ig-copy-text" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+            📋 複製純文字版
+          </button>
+        </div>
+      </div>
+
+      <!-- 設定控制面板 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 no-print">
+        <h3 class="text-base font-bold">① 任務參數與情境設定</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="ig-template" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">活動主題情境模板</label>
+            <select id="ig-template"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="weekend" selected>1. 週末行程表（時間＋地點＋活動）</option>
+              <option value="restaurant">2. 餐廳點餐與價格表（食物＋價格＋口味）</option>
+              <option value="profile">3. 人物特徵與職業檔案（姓名＋國籍＋職業＋愛好）</option>
+              <option value="transport">4. 交通方式與花費時間（起點＋終點＋交通工具＋時間）</option>
+              <option value="custom">5. 自訂空白表格（自由編輯項目與 A/B 挖空）</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ig-grammar" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">目標生詞或語法點</label>
+            <input id="ig-grammar" type="text" value="幾點、去哪裡、做什麼" placeholder="例如：幾點、去哪裡、做什麼 / 正在＋動詞"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+
+          <div>
+            <label for="ig-level" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">學習程度</label>
+            <select id="ig-level"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="A1" selected>初級 A1（基礎疑問詞與短句）</option>
+              <option value="A2">初級 A2（完整生活情境問答）</option>
+              <option value="B1">中級 B1（原因、比較與細節追問）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex flex-wrap items-center gap-5">
+            <label class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+              <input id="ig-show-pinyin" type="checkbox" checked class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+              <span>顯示示範句型拼音 (Pinyin)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+              <input id="ig-show-hints" type="checkbox" checked class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+              <span>顯示引導問答句型 (Useful Sentences)</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="ig-toggle-editor" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition cursor-pointer">
+              ✏️ 展開／編輯表格內容與挖空位置
+            </button>
+            <button type="button" id="ig-swap-ab" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+              ⇄ 互換 A/B 挖空資訊
+            </button>
+          </div>
+        </div>
+
+        <!-- 可摺疊的表格資料編輯器 -->
+        <div id="ig-editor-panel" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">直接修改儲存格內容，或點擊「👁️ 顯示狀態」切換該格由誰持有資訊（僅 A 知道 / 僅 B 知道 / 雙方皆知）：</span>
+            <button type="button" id="ig-add-row" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+              + 新增一列資料
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs" id="ig-editor-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 即時雙欄預覽區（並列顯示 Student A 與 Student B 工作單） -->
+      <div id="ig-print-area" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <article id="ig-sheet-a" class="ig-sheet bg-white dark:bg-slate-900 border-2 border-studio-600 dark:border-studio-500 rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5"></article>
+        <article id="ig-sheet-b" class="ig-sheet bg-white dark:bg-slate-900 border-2 border-amber-600 dark:border-amber-500 rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-5"></article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         模組六：漢字書寫與筆順教學工作坊 (Character Stroke & Writing Studio)
+         ========================================================= -->
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    <p>華語教學工作坊 · 數位備課系統 ｜ 本工具於瀏覽器本機運作，無須上傳任何教學資料。</p>
+  </footer>
+
+  <div id="globalToast" role="status" aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2">
+    已複製到剪貼簿
+  </div>
+
+<script>
+// 共用工具函式：Toast 通知、無阻礙剪貼簿複製、HTML 轉義、分頁切換與深色模式
+// =========================================================
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+
+function showToast(msg, isWarn = false) {
+  const toast = $('globalToast');
+  toast.textContent = msg;
+  if (isWarn) {
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-amber-600 text-white text-sm font-bold shadow-xl transition-all duration-200 opacity-100 translate-y-0';
+  } else {
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950 text-sm font-bold shadow-xl transition-all duration-200 opacity-100 translate-y-0';
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('opacity-100', 'translate-y-0');
+    toast.classList.add('opacity-0', 'translate-y-2');
+  }, 2400);
+}
+
+// 兼容 iFrame 環境的安全複製函式
+function copyTextSafe(text, successMsg = '已複製到剪貼簿！') {
+  if (!text || !text.trim()) {
+    showToast('目前沒有可複製的內容', true);
+    return false;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+
+  if (ok) {
+    showToast(successMsg);
+    return true;
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+      showToast('自動複製受限，請手動選取文字複製', true);
+    });
+    return true;
+  } else {
+    showToast('自動複製受限，請手動選取文字複製', true);
+    return false;
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+const TOOL_ROUTES = {
+  'tab-vocab': './vocab-prompt.html',
+  'tab-visual': './visual-prompt.html',
+  'tab-slides': './grammar-slides.html',
+  'tab-tbcl': './tbcl-checker.html',
+  'tab-infogap': './info-gap.html',
+  'tab-hanzi': './hanzi-studio.html'
+};
+function switchTab(targetId) {
+  if (TOOL_ROUTES[targetId]) window.location.href = TOOL_ROUTES[targetId];
+}
+
+// 深淺色模式切換
+const themeToggle = $('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  $('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  $('themeLabel').textContent = isDark ? '淺色模式' : '深色模式';
+});
+
+// =========================================================
+
+
+// 跨獨立頁面快速連動（透過 URL Query String 傳遞參數）
+function syncVocabToVisual() {
+  const word = $('v-word').value.trim();
+  const example = $('v-example').value.trim();
+  if (!word && !example) { showToast('請先輸入生詞或課本例句', true); return; }
+  const q = new URLSearchParams();
+  if (word) q.set('grammar', '生詞：' + word);
+  if (example) q.set('sentence', example);
+  window.location.href = './visual-prompt.html?' + q.toString();
+}
+function syncVocabToTbcl() {
+  const text = $('v-example').value.trim() || $('v-word').value.trim();
+  if (!text) { showToast('請先輸入生詞或課本例句', true); return; }
+  window.location.href = './tbcl-checker.html?text=' + encodeURIComponent(text);
+}
+function syncVocabToHanzi() {
+  const word = $('v-word').value.trim();
+  if (!word) { showToast('請先輸入「生詞」', true); return; }
+  window.location.href = './hanzi-studio.html?word=' + encodeURIComponent(word);
+}
+function syncVisualToSlides() {
+  const grammar = $('vis-grammar').value.trim().replace(/^生詞：/, '');
+  const sentence = $('vis-sentence').value.trim();
+  if (!grammar && !sentence) { showToast('請先輸入語法點或例句', true); return; }
+  const q = new URLSearchParams();
+  if (grammar) q.set('grammar', grammar);
+  if (sentence) q.set('example', sentence);
+  window.location.href = './grammar-slides.html?' + q.toString();
+}
+function syncSlidesToVisual() {
+  const grammar = $('sl-grammar').value.trim();
+  const example = $('sl-example').value.trim() || (typeof slides !== 'undefined' && slides[0] ? slides[0].example : '');
+  if (!grammar) { showToast('請先輸入語法點', true); return; }
+  const q = new URLSearchParams();
+  q.set('grammar', grammar);
+  if (example) q.set('sentence', example);
+  window.location.href = './visual-prompt.html?' + q.toString();
+}
+function syncSlidesToInfoGap() {
+  const grammar = $('sl-grammar').value.trim();
+  const levelMap = { '初級': 'A1', '中級': 'B1', '高級': 'B1' };
+  const q = new URLSearchParams();
+  if (grammar) q.set('grammar', grammar);
+  if (levelMap[$('sl-level').value]) q.set('level', levelMap[$('sl-level').value]);
+  window.location.href = './info-gap.html?' + q.toString();
+}
+function syncTbclOverlimitToHanzi() {
+  const text = $('tbcl-input').value.trim();
+  const maxLevel = Number($('tbcl-target-level').value);
+  if (!text) { showToast('請先輸入課文進行分析', true); return; }
+  const tokens = segmentChineseText(text);
+  const overWords = [...new Set(tokens.filter(t => t.type === 'word' && t.info.level > maxLevel).map(t => t.text))];
+  const targetStr = overWords.length > 0 ? overWords.join('、') : text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 8);
+  if (!targetStr) { showToast('未偵測到可練習的漢字', true); return; }
+  window.location.href = './hanzi-studio.html?word=' + encodeURIComponent(targetStr);
+}
+
+// 模組五邏輯：Information Gap（資訊差）互動工作單生成器
+// =========================================================
+const igTemplates = {
+  weekend: {
+    title: '週末行程表（Weekend Schedule）',
+    taskA: '你和同學都有這週末的行程表，但上面缺少了一部分資訊。請用中文問同學問題，把表格裡的空格填完（不可以偷看對方的紙喔！）。',
+    taskB: '你和同學都有這週末的行程表，但上面缺少了一部分資訊。請用中文問同學問題，把表格裡的空格填完（不可以偷看對方的紙喔！）。',
+    hints: {
+      A1: [
+        { zh: '請問，星期六早上九點去哪裡？', py: 'Qǐngwèn, xīngqīliù zǎoshang jiǔ diǎn qù nǎlǐ?' },
+        { zh: '他／她在那裡做什麼？', py: 'Tā zài nàlǐ zuò shénme?' }
+      ],
+      A2: [
+        { zh: '你星期六下午幾點去百貨公司？跟誰一起去？', py: 'Nǐ xīngqīliù xiàwǔ jǐ diǎn qù bǎihuò gōngsī? Gēn shéi yìqǐ qù?' },
+        { zh: '星期天晚上你們打算做什麼？', py: 'Xīngqītiān wǎnshang nǐmen dǎsuàn zuò shénme?' }
+      ],
+      B1: [
+        { zh: '為什麼星期天早上要去圖書館？大概要待多久？', py: 'Wèishénme xīngqītiān zǎoshang yào qù túshūguǎn? Dàgài yào dāi duōjiǔ?' },
+        { zh: '除了吃飯以外，你們還安排了什麼活動？', py: 'Chúle chīfàn yǐwài, nǐmen hái ānpáile shénme huódòng?' }
+      ]
+    },
+    headers: ['時間', '地點', '活動內容'],
+    rows: [
+      [
+        { val: '星期六 09:00', vis: 'both' },
+        { val: '學校圖書館', vis: 'A' },
+        { val: '複習中文生詞', vis: 'B' }
+      ],
+      [
+        { val: '星期六 14:30', vis: 'B' },
+        { val: '台北 101 百貨公司', vis: 'both' },
+        { val: '買冬天的衣服', vis: 'A' }
+      ],
+      [
+        { val: '星期天 12:00', vis: 'A' },
+        { val: '永康街牛肉麵店', vis: 'B' },
+        { val: '跟台灣朋友吃午飯', vis: 'both' }
+      ],
+      [
+        { val: '星期天 19:00', vis: 'both' },
+        { val: '信義威秀電影院', vis: 'A' },
+        { val: '看台灣新電影', vis: 'B' }
+      ]
+    ]
+  },
+  restaurant: {
+    title: '餐廳點餐與價格表（Restaurant Menu & Prices）',
+    taskA: '你是顧客，同學是店員（或一起看菜單的朋友）。請互相詢問餐點的價格、口味或內容，把菜單上的空格補齊。',
+    taskB: '你是顧客，同學是店員（或一起看菜單的朋友）。請互相詢問餐點的價格、口味或內容，把菜單上的空格補齊。',
+    hints: {
+      A1: [
+        { zh: '請問，牛肉麵一碗多少錢？', py: 'Qǐngwèn, niúròumiàn yì wǎn duōshao qián?' },
+        { zh: '這個菜辣不辣？／好不好吃？', py: 'Zhège cài là bú là? / Hǎo bù hǎochī?' }
+      ],
+      A2: [
+        { zh: '珍珠奶茶可以調整甜度嗎？中杯多少錢？', py: 'Zhēnzhū nǎichá kěyǐ tiáozhěng tiándù ma? Zhōngbēi duōshao qián?' },
+        { zh: '哪一道菜比較清淡、不辣？', py: 'Nǎ yí dào cài bǐjiào qīngdàn, bú là?' }
+      ],
+      B1: [
+        { zh: '如果點套餐的話，比單點便宜多少錢？', py: 'Rúguǒ diǎn tàocān de huà, bǐ dāndiǎn piányi duōshao qián?' },
+        { zh: '這道招牌菜是用什麼材料做的？', py: 'Zhè dào zhāopáicài shì yòng shénme cáiliào zuò de?' }
+      ]
+    },
+    headers: ['餐點名稱', '價格（新台幣）', '口味／特色'],
+    rows: [
+      [
+        { val: '紅燒牛肉麵', vis: 'both' },
+        { val: '180 元', vis: 'A' },
+        { val: '有一點辣、牛肉很軟', vis: 'B' }
+      ],
+      [
+        { val: '小籠包（一籠 8 個）', vis: 'B' },
+        { val: '150 元', vis: 'both' },
+        { val: '不辣、湯汁很多', vis: 'A' }
+      ],
+      [
+        { val: '滷肉飯＋燙青菜', vis: 'A' },
+        { val: '85 元', vis: 'B' },
+        { val: '又香又便宜', vis: 'both' }
+      ],
+      [
+        { val: '珍珠奶茶（大杯）', vis: 'both' },
+        { val: '65 元', vis: 'A' },
+        { val: '半糖少冰、珍珠很Q', vis: 'B' }
+      ]
+    ]
+  },
+  profile: {
+    title: '人物特徵與職業檔案（Character Profiles）',
+    taskA: '你和同學正在整理四位新朋友的個人資料，但每個人的表格都有缺漏。請互相提問，完成所有人的基本資料。',
+    taskB: '你和同學正在整理四位新朋友的個人資料，但每個人的表格都有缺漏。請互相提問，完成所有人的基本資料。',
+    hints: {
+      A1: [
+        { zh: '請問，林大衛是哪國人？', py: 'Qǐngwèn, Lín Dàwèi shì nǎ guó rén?' },
+        { zh: '他的工作是什麼？他喜歡做什麼？', py: 'Tā de gōngzuò shì shénme? Tā xǐhuan zuò shénme?' }
+      ],
+      A2: [
+        { zh: '佐藤美咲在哪裡工作？她週末常做什麼運動？', py: 'Zuǒténg Měixiào zài nǎlǐ gōngzuò? Tā zhōumò cháng zuò shénme yùndòng?' },
+        { zh: '誰的職業是工程師？', py: 'Shéi de zhíyè shì gōngchéngshī?' }
+      ],
+      B1: [
+        { zh: '他為什麼選擇來台灣工作／念書？', py: 'Tā wèishénme xuǎnzé lái Táiwān gōngzuò / niànshū?' },
+        { zh: '這四個人當中，誰的興趣跟你最像？', py: 'Zhè sì gè rén dāngzhōng, shéi de xìngqù gēn nǐ zuì xiàng?' }
+      ]
+    },
+    headers: ['姓名', '國籍', '職業', '週末愛好'],
+    rows: [
+      [
+        { val: '林大衛', vis: 'both' },
+        { val: '美國人', vis: 'A' },
+        { val: '英文老師', vis: 'B' },
+        { val: '爬山、喝咖啡', vis: 'A' }
+      ],
+      [
+        { val: '佐藤美咲', vis: 'both' },
+        { val: '日本人', vis: 'B' },
+        { val: '設計師', vis: 'A' },
+        { val: '逛美術館、拍照', vis: 'B' }
+      ],
+      [
+        { val: '陳志明', vis: 'A' },
+        { val: '台灣人', vis: 'both' },
+        { val: '軟體工程師', vis: 'B' },
+        { val: '游泳、看電影', vis: 'A' }
+      ],
+      [
+        { val: '金智賢', vis: 'B' },
+        { val: '韓國人', vis: 'A' },
+        { val: '大學研究生', vis: 'both' },
+        { val: '聽音樂、做料理', vis: 'B' }
+      ]
+    ]
+  },
+  transport: {
+    title: '交通方式與花費時間（Transportation & Travel Time）',
+    taskA: '你和同學正在規劃從台北出發的旅遊交通路線，請互相詢問怎麼去、要搭什麼車以及需要花多少時間。',
+    taskB: '你和同學正在規劃從台北出發的旅遊交通路線，請互相詢問怎麼去、要搭什麼車以及需要花多少時間。',
+    hints: {
+      A1: [
+        { zh: '從台北車站到淡水怎麼去？', py: 'Cóng Táiběi Chēzhàn dào Dànshuǐ zěnme qù?' },
+        { zh: '坐捷運要花多少時間？', py: 'Zuò jiéyùn yào huā duōshao shíjiān?' }
+      ],
+      A2: [
+        { zh: '從台北到台南坐高鐵比開車快多少？', py: 'Cóng Táiběi dào Táinán zuò gāotiě bǐ kāichē kuài duōshao?' },
+        { zh: '去九份老街在哪裡轉車比較方便？', py: 'Qù Jiǔfèn Lǎojiē zài nǎlǐ zhuǎnchē bǐjiào fāngbiàn?' }
+      ],
+      B1: [
+        { zh: '考慮到票價和時間，你覺得搭哪種交通工具最划算？', py: 'Kǎolǜ dào piàojià hé shíjiān, nǐ juéde dā nǎ zhǒng jiāotōng gōngjù zuì huásuàn?' },
+        { zh: '如果遇到假日塞車，大概會多花多久？', py: 'Rúguǒ yùdào jiàrì sāichē, dàgài huì duō huā duōjiǔ?' }
+      ]
+    },
+    headers: ['起點 → 終點', '交通工具', '大約花費時間'],
+    rows: [
+      [
+        { val: '台北車站 → 淡水老街', vis: 'both' },
+        { val: '搭捷運紅線', vis: 'A' },
+        { val: '40 分鐘', vis: 'B' }
+      ],
+      [
+        { val: '台北 → 台南', vis: 'B' },
+        { val: '搭高鐵', vis: 'both' },
+        { val: '1 小時 45 分鐘', vis: 'A' }
+      ],
+      [
+        { val: '台北市區 → 桃園機場', vis: 'A' },
+        { val: '搭機場捷運直達車', vis: 'B' },
+        { val: '35 分鐘', vis: 'both' }
+      ],
+      [
+        { val: '台北 → 花蓮', vis: 'both' },
+        { val: '搭台鐵太魯閣號', vis: 'A' },
+        { val: '2 小時 10 分鐘', vis: 'B' }
+      ]
+    ]
+  },
+  custom: {
+    title: '自訂主題口說任務（Custom Information Gap）',
+    taskA: '請與夥伴互相提問，用本課所學的生詞與語法完成表格中的空白資訊。',
+    taskB: '請與夥伴互相提問，用本課所學的生詞與語法完成表格中的空白資訊。',
+    hints: {
+      A1: [
+        { zh: '請問，第一個項目是什麼？', py: 'Qǐngwèn, dì-yī gè xiàngmù shì shénme?' },
+        { zh: '這個在哪裡？／幾點？', py: 'Zhège zài nǎlǐ? / Jǐ diǎn?' }
+      ],
+      A2: [
+        { zh: '可以請你告訴我第二格的內容嗎？', py: 'Kěyǐ qǐng nǐ gàosu wǒ dì-èr gé de nèiróng ma?' }
+      ],
+      B1: [
+        { zh: '關於這個部分，還有什麼補充說明嗎？', py: 'Guānyú zhège bùfen, hái yǒu shénme bǔchōng shuōmíng ma?' }
+      ]
+    },
+    headers: ['項目', '資訊欄位 1', '資訊欄位 2'],
+    rows: [
+      [
+        { val: '項目一', vis: 'both' },
+        { val: '請點上方編輯按鈕修改', vis: 'A' },
+        { val: 'Student B 持有的資訊', vis: 'B' }
+      ],
+      [
+        { val: '項目二', vis: 'both' },
+        { val: 'Student A 持有的資訊', vis: 'B' },
+        { val: '請點上方編輯按鈕修改', vis: 'A' }
+      ]
+    ]
+  }
+};
+
+let currentIgState = JSON.parse(JSON.stringify(igTemplates.weekend));
+
+function loadIgTemplate(key) {
+  currentIgState = JSON.parse(JSON.stringify(igTemplates[key]));
+  renderIgEditor();
+  renderInfoGap();
+}
+
+function renderIgEditor() {
+  const tableEl = $('ig-editor-table');
+  const headersHtml = `<thead><tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    ${currentIgState.headers.map((h, cIdx) => `
+      <th class="p-2.5">
+        <input type="text" value="${esc(h)}" data-ig-header="${cIdx}"
+          class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 font-bold text-xs">
+      </th>
+    `).join('')}
+    <th class="p-2.5 text-center w-16">操作</th>
+  </tr></thead>`;
+
+  const rowsHtml = `<tbody>${currentIgState.rows.map((row, rIdx) => `
+    <tr class="border-b border-slate-200 dark:border-slate-800">
+      ${row.map((cell, cIdx) => {
+        const visLabel = cell.vis === 'both' ? '雙方皆知' : cell.vis === 'A' ? '僅 A 知道 (B挖空)' : '僅 B 知道 (A挖空)';
+        const visBadge = cell.vis === 'both'
+          ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+          : cell.vis === 'A'
+          ? 'bg-studio-100 text-studio-800 dark:bg-studio-800 dark:text-teal-200'
+          : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200';
+        return `<td class="p-2 space-y-1.5 align-top">
+          <input type="text" value="${esc(cell.val)}" data-ig-cell="${rIdx}-${cIdx}"
+            class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs">
+          <button type="button" data-ig-vis="${rIdx}-${cIdx}"
+            class="px-2 py-0.5 rounded text-[10px] font-bold ${visBadge} cursor-pointer transition">
+            👁️ ${visLabel}
+          </button>
+        </td>`;
+      }).join('')}
+      <td class="p-2 text-center align-middle">
+        <button type="button" data-ig-del="${rIdx}" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer">刪除</button>
+      </td>
+    </tr>
+  `).join('')}</tbody>`;
+
+  tableEl.innerHTML = headersHtml + rowsHtml;
+
+  tableEl.querySelectorAll('[data-ig-header]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      currentIgState.headers[Number(inp.dataset.igHeader)] = inp.value;
+      renderInfoGap();
+    });
+  });
+
+  tableEl.querySelectorAll('[data-ig-cell]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const [r, c] = inp.dataset.igCell.split('-').map(Number);
+      currentIgState.rows[r][c].val = inp.value;
+      renderInfoGap();
+    });
+  });
+
+  tableEl.querySelectorAll('[data-ig-vis]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [r, c] = btn.dataset.igVis.split('-').map(Number);
+      const order = ['both', 'A', 'B'];
+      const cur = currentIgState.rows[r][c].vis;
+      currentIgState.rows[r][c].vis = order[(order.indexOf(cur) + 1) % order.length];
+      renderIgEditor();
+      renderInfoGap();
+    });
+  });
+
+  tableEl.querySelectorAll('[data-ig-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (currentIgState.rows.length <= 1) {
+        showToast('至少需保留一列資料', true);
+        return;
+      }
+      currentIgState.rows.splice(Number(btn.dataset.igDel), 1);
+      renderIgEditor();
+      renderInfoGap();
+    });
+  });
+}
+
+function buildWorksheetHtml(role) {
+  const isA = role === 'A';
+  const grammar = $('ig-grammar').value.trim() || '自由問答';
+  const level = $('ig-level').value;
+  const showPinyin = $('ig-show-pinyin').checked;
+  const showHints = $('ig-show-hints').checked;
+  const hintsList = currentIgState.hints[level] || currentIgState.hints.A1;
+
+  const badgeBg = isA ? 'bg-studio-700 text-white' : 'bg-amber-600 text-white';
+  const accentText = isA ? 'text-studio-700 dark:text-teal-300' : 'text-amber-700 dark:text-amber-300';
+  const headerBg = isA ? 'bg-studio-50 dark:bg-slate-800' : 'bg-amber-50 dark:bg-slate-800';
+
+  const tableRowsHtml = currentIgState.rows.map(row => `
+    <tr class="border-b border-slate-300 dark:border-slate-700">
+      ${row.map(cell => {
+        const visibleToRole = cell.vis === 'both' || cell.vis === role;
+        if (visibleToRole) {
+          return `<td class="p-3 border-r border-slate-300 dark:border-slate-700 font-bold text-sm text-slate-800 dark:text-slate-100">${esc(cell.val)}</td>`;
+        } else {
+          return `<td class="p-3 border-r border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60">
+            <div class="h-6 border-b-2 border-dashed border-slate-400 dark:border-slate-600 flex items-end justify-end">
+              <span class="text-[10px] text-slate-400 font-mono">請問夥伴</span>
+            </div>
+          </td>`;
+        }
+      }).join('')}
+    </tr>
+  `).join('');
+
+  const hintsSectionHtml = showHints ? `
+    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider ${accentText}">💬 引導問答句型（Useful Sentences）</div>
+      <ul class="space-y-1.5 text-xs sm:text-sm">
+        ${hintsList.map(h => `
+          <li>
+            <div class="font-bold text-slate-800 dark:text-slate-200">• ${esc(h.zh)}</div>
+            ${showPinyin ? `<div class="text-xs font-mono text-slate-500 dark:text-slate-400 pl-3">${esc(h.py)}</div>` : ''}
+          </li>
+        `).join('')}
+      </ul>
+    </div>
+  ` : '';
+
+  return `
+    <div class="space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-slate-200 dark:border-slate-700 pb-3">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-lg text-xs font-black tracking-wider uppercase ${badgeBg}">STUDENT ${role} · 學生 ${role} 學習單</span>
+          <h3 class="text-lg sm:text-xl font-extrabold mt-2 text-slate-900 dark:text-white">${esc(currentIgState.title)}</h3>
+        </div>
+        <div class="text-right text-xs text-slate-500 dark:text-slate-400 space-y-1 shrink-0">
+          <div>姓名：_____________</div>
+          <div>日期：____ / ____</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs font-bold">
+        <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">程度：${esc(level)}</span>
+        <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 ${accentText}">目標重點：${esc(grammar)}</span>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+        <strong>任務說明：</strong>${esc(isA ? currentIgState.taskA : currentIgState.taskB)}
+      </p>
+
+      <div class="overflow-x-auto border-2 border-slate-300 dark:border-slate-700 rounded-xl">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="${headerBg} border-b-2 border-slate-300 dark:border-slate-700">
+              ${currentIgState.headers.map(h => `<th class="p-3 border-r border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${esc(h)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRowsHtml}
+          </tbody>
+        </table>
+      </div>
+
+      ${hintsSectionHtml}
+    </div>
+
+    <div class="pt-3 border-t border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+      <span>✅ 完成任務後，請和同學核對兩張表格的內容是否完全一致！</span>
+      <span class="font-mono font-bold">Sheet ${role}</span>
+    </div>
+  `;
+}
+
+function renderInfoGap() {
+  $('ig-sheet-a').innerHTML = buildWorksheetHtml('A');
+  $('ig-sheet-b').innerHTML = buildWorksheetHtml('B');
+}
+
+$('ig-template').addEventListener('change', e => {
+  loadIgTemplate(e.target.value);
+  showToast('已切換資訊差情境模板！');
+});
+$('ig-grammar').addEventListener('input', renderInfoGap);
+$('ig-level').addEventListener('change', renderInfoGap);
+$('ig-show-pinyin').addEventListener('change', renderInfoGap);
+$('ig-show-hints').addEventListener('change', renderInfoGap);
+
+$('ig-toggle-editor').addEventListener('click', () => {
+  $('ig-editor-panel').classList.toggle('hidden');
+});
+
+$('ig-swap-ab').addEventListener('click', () => {
+  currentIgState.rows.forEach(row => {
+    row.forEach(cell => {
+      if (cell.vis === 'A') cell.vis = 'B';
+      else if (cell.vis === 'B') cell.vis = 'A';
+    });
+  });
+  renderIgEditor();
+  renderInfoGap();
+  showToast('已互換 Student A 與 Student B 的挖空資訊！');
+});
+
+$('ig-add-row').addEventListener('click', () => {
+  const newRow = currentIgState.headers.map((_, idx) => ({
+    val: '新項目內容',
+    vis: idx === 0 ? 'both' : idx % 2 === 1 ? 'A' : 'B'
+  }));
+  currentIgState.rows.push(newRow);
+  renderIgEditor();
+  renderInfoGap();
+  showToast('已新增一列任務資料！');
+});
+
+// 資訊差工作單列印（確保移除 print-hanzi class）
+$('ig-print-btn').addEventListener('click', () => {
+  document.body.classList.remove('print-hanzi');
+  window.print();
+});
+
+$('ig-export-word').addEventListener('click', () => {
+  const renderWordTable = (role) => {
+    const grammar = $('ig-grammar').value.trim() || '自由問答';
+    const level = $('ig-level').value;
+    const showPinyin = $('ig-show-pinyin').checked;
+    const showHints = $('ig-show-hints').checked;
+    const hintsList = currentIgState.hints[level] || currentIgState.hints.A1;
+
+    const rows = currentIgState.rows.map(row => `<tr>${row.map(cell => {
+      const ok = cell.vis === 'both' || cell.vis === role;
+      return `<td style="border:1px solid #333;padding:10px;font-size:12pt;">${ok ? esc(cell.val) : '____________________'}</td>`;
+    }).join('')}</tr>`).join('');
+
+    const hints = showHints ? `<div style="margin-top:14px;padding:10px;background:#f5f7fa;border:1px solid #ccc;">
+      <strong>引導問答句型：</strong><br>
+      ${hintsList.map(h => `• ${esc(h.zh)}${showPinyin ? ` (${esc(h.py)})` : ''}`).join('<br>')}
+    </div>` : '';
+
+    return `<div style="font-family:'Microsoft JhengHei',sans-serif;">
+      <h2 style="margin-bottom:4px;">【Student ${role} 學習單】${esc(currentIgState.title)}</h2>
+      <p style="font-size:10pt;color:#555;">姓名：____________　程度：${esc(level)}　目標重點：${esc(grammar)}</p>
+      <p style="font-size:11pt;"><strong>任務說明：</strong>${esc(role === 'A' ? currentIgState.taskA : currentIgState.taskB)}</p>
+      <table style="width:100%;border-collapse:collapse;margin-top:10px;">
+        <thead><tr style="background:#eef2f6;">${currentIgState.headers.map(h => `<th style="border:1px solid #333;padding:10px;text-align:left;">${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${hints}
+    </div>`;
+  };
+
+  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>Information Gap Worksheet</title></head>
+    <body>
+      ${renderWordTable('A')}
+      <br clear="all" style="page-break-before:always" />
+      ${renderWordTable('B')}
+    </body></html>`;
+
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+  downloadBlob(`華語資訊差學習單_${currentIgState.title.split('（')[0]}.doc`, blob);
+  showToast('已下載可編輯 Word (.doc) 雙人學習單！');
+});
+
+$('ig-copy-text').addEventListener('click', () => {
+  const formatRoleText = (role) => {
+    const lines = [`=== STUDENT ${role} 學習單：${currentIgState.title} ===`, `目標重點：${$('ig-grammar').value}`, `欄位：${currentIgState.headers.join(' | ')}`];
+    currentIgState.rows.forEach(row => {
+      lines.push(row.map(c => (c.vis === 'both' || c.vis === role) ? c.val : '[ 空格：請問夥伴 ]').join(' | '));
+    });
+    return lines.join('\n');
+  };
+  copyTextSafe(`${formatRoleText('A')}\n\n${formatRoleText('B')}`, '已複製 Student A & B 純文字工作單！');
+});
+
+loadIgTemplate('weekend');
+
+// =========================================================
+
+(function() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('grammar')) $('ig-grammar').value = p.get('grammar');
+  if (p.get('level')) $('ig-level').value = p.get('level');
+  if (p.get('grammar') || p.get('level')) renderInfoGap();
+})();
+
+</script>
+</body>
+</html>

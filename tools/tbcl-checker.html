@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教材與國教院 TBCL 等級比對資料庫 · 華語教學工作坊</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace']
+      },
+      colors: {
+        studio: {
+          50: '#f3f7fa',
+          100: '#e5eef4',
+          200: '#cce0ec',
+          500: '#2d6a8e',
+          600: '#245573',
+          700: '#1c435b',
+          800: '#163548',
+          900: '#0f2330'
+        },
+        jade: {
+          50: '#eefaf5',
+          100: '#d5f3e6',
+          500: '#1f8a65',
+          600: '#187051',
+          700: '#135941'
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+  /* 自訂捲軸與微調樣式 */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease-out; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  /* 工作單與習字帖列印專用樣式 */
+  @media print {
+    body * { visibility: hidden; }
+    body.print-hanzi #hz-print-area, body.print-hanzi #hz-print-area * { visibility: visible; }
+    body.print-hanzi #hz-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white !important;
+      color: black !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body:not(.print-hanzi) #ig-print-area, body:not(.print-hanzi) #ig-print-area * { visibility: visible; }
+    body:not(.print-hanzi) #ig-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white !important;
+      color: black !important;
+    }
+    .ig-sheet {
+      page-break-after: always;
+      border: 2px solid #1e293b !important;
+      box-shadow: none !important;
+      margin: 0 0 20px 0 !important;
+      background: white !important;
+      color: black !important;
+    }
+    .ig-sheet:last-child {
+      page-break-after: auto;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-studio-500 selection:text-white">
+  <header class="bg-gradient-to-r from-studio-900 via-studio-800 to-teal-900 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-teal-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-teal-400"></span>
+          MANDARIN TEACHING STUDIO · MODULE 04 · TBCL LEVEL
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">教材與國教院 TBCL 等級比對資料庫</h1>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <a href="../index.html" class="px-3.5 py-2 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/30 text-teal-100 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🏠 返回備課系統總入口</span>
+        </a>
+        <button id="themeToggle" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">深色模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+    <section id="tab-tbcl" class="space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Module 04 · NAER TBCL & Textbook Level Checker</span>
+        <h2 class="text-xl sm:text-2xl font-bold mt-0.5">教材與 TBCL 等級比對資料庫（國教院標準對照）</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">結合國家教育研究院「臺灣華語文能力基準（TBCL）」官方查詢直達連結，以及純前端詞彙分級與超綱診斷引擎，協助教師快速檢核自編講義與例句難度。</p>
+      </div>
+
+      <!-- 國教院官方查詢快速連結區 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <span>🏛️ 國家教育研究院（NAER）TBCL 官方查詢系統直達</span>
+          </h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">點擊開啟官方資料庫新分頁</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <a href="https://coct.naer.edu.tw/TBCL/" target="_blank" rel="noopener noreferrer"
+            class="group p-4 rounded-xl border border-teal-200 dark:border-teal-800/70 bg-teal-50/50 dark:bg-teal-950/30 hover:bg-teal-100/70 dark:hover:bg-teal-900/40 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-teal-700 dark:text-teal-300">官方首頁</span>
+                <span class="text-teal-600 group-hover:translate-x-0.5 transition">↗</span>
+              </div>
+              <strong class="block text-sm font-bold mt-1 text-slate-900 dark:text-white">TBCL 臺灣華語文能力基準</strong>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">能力指標、三等七級架構與應用說明總覽</p>
+            </div>
+          </a>
+
+          <a href="https://coct.naer.edu.tw/TBCL/lexicon.jsp" target="_blank" rel="noopener noreferrer"
+            class="group p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-teal-400 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">詞語分級</span>
+                <span class="text-slate-400 group-hover:text-teal-600 transition">↗</span>
+              </div>
+              <strong class="block text-sm font-bold mt-1 text-slate-900 dark:text-white">TBCL 詞語分級檢索系統</strong>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">查詢 1–7 級標準詞表、詞性與情境領域</p>
+            </div>
+          </a>
+
+          <a href="https://coct.naer.edu.tw/TBCL/character.jsp" target="_blank" rel="noopener noreferrer"
+            class="group p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-teal-400 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-blue-700 dark:text-blue-400">漢字分級</span>
+                <span class="text-slate-400 group-hover:text-teal-600 transition">↗</span>
+              </div>
+              <strong class="block text-sm font-bold mt-1 text-slate-900 dark:text-white">TBCL 漢字分級檢索系統</strong>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">檢索各級應認讀與書寫之正體漢字表</p>
+            </div>
+          </a>
+
+          <a href="https://coct.naer.edu.tw/TBCL/grammar.jsp" target="_blank" rel="noopener noreferrer"
+            class="group p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-teal-400 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-indigo-700 dark:text-indigo-400">語法點分級</span>
+                <span class="text-slate-400 group-hover:text-teal-600 transition">↗</span>
+              </div>
+              <strong class="block text-sm font-bold mt-1 text-slate-900 dark:text-white">TBCL 語法點分級檢索系統</strong>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">查詢各級句型結構、語法功能與例句</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- 三等七級 / CEFR / 主流教材對照表 -->
+        <div class="pt-2">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">📊 TBCL 三等七級 × CEFR × 臺灣主流教材參考對照</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+              <div class="text-xs font-black text-emerald-700 dark:text-emerald-300">第 1 級 (基礎)</div>
+              <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-0.5">CEFR A1</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">當代 1 / 視聽 1</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800">
+              <div class="text-xs font-black text-blue-700 dark:text-blue-300">第 2 級 (基礎)</div>
+              <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-0.5">CEFR A2</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">當代 2 / 視聽 2</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+              <div class="text-xs font-black text-amber-700 dark:text-amber-300">第 3 級 (進階)</div>
+              <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-0.5">CEFR B1</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">當代 3 / 視聽 3</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-black text-slate-700 dark:text-slate-300">第 4 級 (進階)</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mt-0.5">CEFR B1+</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">當代 4 / 視聽 4</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-black text-slate-700 dark:text-slate-300">第 5 級 (精熟)</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mt-0.5">CEFR B2</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">當代 5 / 視聽 5</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-black text-slate-700 dark:text-slate-300">第 6 級 (精熟)</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mt-0.5">CEFR C1</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">當代 6 / 專業報刊</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-black text-slate-700 dark:text-slate-300">第 7 級 (精熟)</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mt-0.5">CEFR C2</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">學術與文學文本</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 離線分級與超綱比對引擎 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">🔬 課文與例句分級比對引擎（純前端離線運作）</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">自動斷詞並對照 TBCL 1–3 級核心詞彙與《當代中文課程》冊別，標示超綱生詞並提供降級替換建議。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="tbcl-target-level" class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">學生上限等級：</label>
+            <select id="tbcl-target-level"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="1" selected>TBCL 1 級（當代中文第 1 冊）</option>
+              <option value="2">TBCL 2 級（當代中文第 2 冊）</option>
+              <option value="3">TBCL 3 級（當代中文第 3 冊）</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="tbcl-input" class="block text-sm font-bold mb-2">輸入欲檢核的課文、對話或練習題</label>
+          <textarea id="tbcl-input" rows="4" placeholder="請貼上一段華語課文或例句..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500 transition">今天週末，我打算跟朋友去百貨公司購買衣服，然後一起去餐廳吃飯。雖然天氣有點熱，但是我們都非常開心。</textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="tbcl-analyze-btn" class="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+            ✦ 開始分級與超綱分析
+          </button>
+          <button type="button" id="tbcl-demo-btn" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition cursor-pointer">
+            載入示範文本
+          </button>
+          <button type="button" id="tbcl-clear-btn" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm transition cursor-pointer">
+            清除內容
+          </button>
+        </div>
+
+        <!-- 分析結果區 -->
+        <div id="tbcl-result-area" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="tbcl-stats-grid"></div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-bold">🎨 詞彙分級視覺化標註（滑鼠移至詞彙可查看教材冊別）</span>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">● TBCL 1級</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">● TBCL 2級</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">● TBCL 3級</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">● 超綱／4級+</span>
+              </div>
+            </div>
+            <div id="tbcl-tagged-text" class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 leading-loose text-base flex flex-wrap gap-1.5 items-center"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 space-y-2.5">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <strong class="text-sm font-extrabold text-rose-800 dark:text-rose-300">🚨 超出目標上限之生詞與降級建議</strong>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="syncTbclOverlimitToHanzi()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold transition cursor-pointer">
+                    ✍️ 送入模組六教筆順
+                  </button>
+                  <button type="button" id="tbcl-apply-simplify" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
+                    一鍵套用降級替換
+                  </button>
+                </div>
+              </div>
+              <div id="tbcl-overlimit-list" class="text-xs sm:text-sm space-y-2 text-slate-700 dark:text-slate-300"></div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-2.5">
+              <strong class="text-sm font-extrabold text-indigo-800 dark:text-indigo-300">📘 偵測到的教材核心語法點</strong>
+              <div id="tbcl-grammar-list" class="text-xs sm:text-sm space-y-1.5 text-slate-700 dark:text-slate-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         模組五：Information Gap（資訊差）互動工作單生成器
+         ========================================================= -->
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    <p>華語教學工作坊 · 數位備課系統 ｜ 本工具於瀏覽器本機運作，無須上傳任何教學資料。</p>
+  </footer>
+
+  <div id="globalToast" role="status" aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2">
+    已複製到剪貼簿
+  </div>
+
+<script>
+// 共用工具函式：Toast 通知、無阻礙剪貼簿複製、HTML 轉義、分頁切換與深色模式
+// =========================================================
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+
+function showToast(msg, isWarn = false) {
+  const toast = $('globalToast');
+  toast.textContent = msg;
+  if (isWarn) {
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-amber-600 text-white text-sm font-bold shadow-xl transition-all duration-200 opacity-100 translate-y-0';
+  } else {
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950 text-sm font-bold shadow-xl transition-all duration-200 opacity-100 translate-y-0';
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('opacity-100', 'translate-y-0');
+    toast.classList.add('opacity-0', 'translate-y-2');
+  }, 2400);
+}
+
+// 兼容 iFrame 環境的安全複製函式
+function copyTextSafe(text, successMsg = '已複製到剪貼簿！') {
+  if (!text || !text.trim()) {
+    showToast('目前沒有可複製的內容', true);
+    return false;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+
+  if (ok) {
+    showToast(successMsg);
+    return true;
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+      showToast('自動複製受限，請手動選取文字複製', true);
+    });
+    return true;
+  } else {
+    showToast('自動複製受限，請手動選取文字複製', true);
+    return false;
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+const TOOL_ROUTES = {
+  'tab-vocab': './vocab-prompt.html',
+  'tab-visual': './visual-prompt.html',
+  'tab-slides': './grammar-slides.html',
+  'tab-tbcl': './tbcl-checker.html',
+  'tab-infogap': './info-gap.html',
+  'tab-hanzi': './hanzi-studio.html'
+};
+function switchTab(targetId) {
+  if (TOOL_ROUTES[targetId]) window.location.href = TOOL_ROUTES[targetId];
+}
+
+// 深淺色模式切換
+const themeToggle = $('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  $('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  $('themeLabel').textContent = isDark ? '淺色模式' : '深色模式';
+});
+
+// =========================================================
+
+
+// 跨獨立頁面快速連動（透過 URL Query String 傳遞參數）
+function syncVocabToVisual() {
+  const word = $('v-word').value.trim();
+  const example = $('v-example').value.trim();
+  if (!word && !example) { showToast('請先輸入生詞或課本例句', true); return; }
+  const q = new URLSearchParams();
+  if (word) q.set('grammar', '生詞：' + word);
+  if (example) q.set('sentence', example);
+  window.location.href = './visual-prompt.html?' + q.toString();
+}
+function syncVocabToTbcl() {
+  const text = $('v-example').value.trim() || $('v-word').value.trim();
+  if (!text) { showToast('請先輸入生詞或課本例句', true); return; }
+  window.location.href = './tbcl-checker.html?text=' + encodeURIComponent(text);
+}
+function syncVocabToHanzi() {
+  const word = $('v-word').value.trim();
+  if (!word) { showToast('請先輸入「生詞」', true); return; }
+  window.location.href = './hanzi-studio.html?word=' + encodeURIComponent(word);
+}
+function syncVisualToSlides() {
+  const grammar = $('vis-grammar').value.trim().replace(/^生詞：/, '');
+  const sentence = $('vis-sentence').value.trim();
+  if (!grammar && !sentence) { showToast('請先輸入語法點或例句', true); return; }
+  const q = new URLSearchParams();
+  if (grammar) q.set('grammar', grammar);
+  if (sentence) q.set('example', sentence);
+  window.location.href = './grammar-slides.html?' + q.toString();
+}
+function syncSlidesToVisual() {
+  const grammar = $('sl-grammar').value.trim();
+  const example = $('sl-example').value.trim() || (typeof slides !== 'undefined' && slides[0] ? slides[0].example : '');
+  if (!grammar) { showToast('請先輸入語法點', true); return; }
+  const q = new URLSearchParams();
+  q.set('grammar', grammar);
+  if (example) q.set('sentence', example);
+  window.location.href = './visual-prompt.html?' + q.toString();
+}
+function syncSlidesToInfoGap() {
+  const grammar = $('sl-grammar').value.trim();
+  const levelMap = { '初級': 'A1', '中級': 'B1', '高級': 'B1' };
+  const q = new URLSearchParams();
+  if (grammar) q.set('grammar', grammar);
+  if (levelMap[$('sl-level').value]) q.set('level', levelMap[$('sl-level').value]);
+  window.location.href = './info-gap.html?' + q.toString();
+}
+function syncTbclOverlimitToHanzi() {
+  const text = $('tbcl-input').value.trim();
+  const maxLevel = Number($('tbcl-target-level').value);
+  if (!text) { showToast('請先輸入課文進行分析', true); return; }
+  const tokens = segmentChineseText(text);
+  const overWords = [...new Set(tokens.filter(t => t.type === 'word' && t.info.level > maxLevel).map(t => t.text))];
+  const targetStr = overWords.length > 0 ? overWords.join('、') : text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 8);
+  if (!targetStr) { showToast('未偵測到可練習的漢字', true); return; }
+  window.location.href = './hanzi-studio.html?word=' + encodeURIComponent(targetStr);
+}
+
+// 模組四邏輯：教材與 TBCL 等級比對資料庫（國教院標準對照）
+// =========================================================
+const tbclLexicon = {
+  '我': { level: 1, book: '當代 1' }, '你': { level: 1, book: '當代 1' }, '他': { level: 1, book: '當代 1' },
+  '她': { level: 1, book: '當代 1' }, '我們': { level: 1, book: '當代 1' }, '你們': { level: 1, book: '當代 1' },
+  '他們': { level: 1, book: '當代 1' }, '這': { level: 1, book: '當代 1' }, '那': { level: 1, book: '當代 1' },
+  '哪': { level: 1, book: '當代 1' }, '哪裡': { level: 1, book: '當代 1' }, '誰': { level: 1, book: '當代 1' },
+  '什麼': { level: 1, book: '當代 1' }, '幾': { level: 1, book: '當代 1' }, '多少': { level: 1, book: '當代 1' },
+  '今天': { level: 1, book: '當代 1' }, '明天': { level: 1, book: '當代 1' }, '昨天': { level: 1, book: '當代 1' },
+  '現在': { level: 1, book: '當代 1' }, '早上': { level: 1, book: '當代 1' }, '中午': { level: 1, book: '當代 1' },
+  '晚上': { level: 1, book: '當代 1' }, '週末': { level: 1, book: '當代 1' }, '星期': { level: 1, book: '當代 1' },
+  '點': { level: 1, book: '當代 1' }, '分': { level: 1, book: '當代 1' }, '年': { level: 1, book: '當代 1' },
+  '月': { level: 1, book: '當代 1' }, '日': { level: 1, book: '當代 1' }, '號': { level: 1, book: '當代 1' },
+  '是': { level: 1, book: '當代 1' }, '有': { level: 1, book: '當代 1' }, '沒有': { level: 1, book: '當代 1' },
+  '在': { level: 1, book: '當代 1' }, '去': { level: 1, book: '當代 1' }, '來': { level: 1, book: '當代 1' },
+  '回': { level: 1, book: '當代 1' }, '吃': { level: 1, book: '當代 1' }, '吃飯': { level: 1, book: '當代 1' },
+  '喝': { level: 1, book: '當代 1' }, '看': { level: 1, book: '當代 1' }, '聽': { level: 1, book: '當代 1' },
+  '說': { level: 1, book: '當代 1' }, '讀': { level: 1, book: '當代 1' }, '寫': { level: 1, book: '當代 1' },
+  '買': { level: 1, book: '當代 1' }, '賣': { level: 1, book: '當代 1' }, '學': { level: 1, book: '當代 1' },
+  '學習': { level: 1, book: '當代 1' }, '工作': { level: 1, book: '當代 1' }, '做': { level: 1, book: '當代 1' },
+  '喜歡': { level: 1, book: '當代 1' }, '想': { level: 1, book: '當代 1' }, '要': { level: 1, book: '當代 1' },
+  '會': { level: 1, book: '當代 1' }, '可以': { level: 1, book: '當代 1' }, '朋友': { level: 1, book: '當代 1' },
+  '老師': { level: 1, book: '當代 1' }, '學生': { level: 1, book: '當代 1' }, '同學': { level: 1, book: '當代 1' },
+  '爸爸': { level: 1, book: '當代 1' }, '媽媽': { level: 1, book: '當代 1' }, '哥哥': { level: 1, book: '當代 1' },
+  '弟弟': { level: 1, book: '當代 1' }, '姐姐': { level: 1, book: '當代 1' }, '妹妹': { level: 1, book: '當代 1' },
+  '人': { level: 1, book: '當代 1' }, '家': { level: 1, book: '當代 1' }, '學校': { level: 1, book: '當代 1' },
+  '餐廳': { level: 1, book: '當代 1' }, '咖啡店': { level: 1, book: '當代 1' }, '書店': { level: 1, book: '當代 1' },
+  '水': { level: 1, book: '當代 1' }, '茶': { level: 1, book: '當代 1' }, '咖啡': { level: 1, book: '當代 1' },
+  '菜': { level: 1, book: '當代 1' }, '書': { level: 1, book: '當代 1' }, '錢': { level: 1, book: '當代 1' },
+  '塊': { level: 1, book: '當代 1' }, '個': { level: 1, book: '當代 1' }, '本': { level: 1, book: '當代 1' },
+  '杯': { level: 1, book: '當代 1' }, '好': { level: 1, book: '當代 1' }, '很': { level: 1, book: '當代 1' },
+  '大': { level: 1, book: '當代 1' }, '小': { level: 1, book: '當代 1' }, '多': { level: 1, book: '當代 1' },
+  '少': { level: 1, book: '當代 1' }, '貴': { level: 1, book: '當代 1' }, '便宜': { level: 1, book: '當代 1' },
+  '熱': { level: 1, book: '當代 1' }, '冷': { level: 1, book: '當代 1' }, '高興': { level: 1, book: '當代 1' },
+  '忙': { level: 1, book: '當代 1' }, '累': { level: 1, book: '當代 1' }, '的': { level: 1, book: '當代 1' },
+  '了': { level: 1, book: '當代 1' }, '嗎': { level: 1, book: '當代 1' }, '呢': { level: 1, book: '當代 1' },
+  '不': { level: 1, book: '當代 1' }, '沒': { level: 1, book: '當代 1' }, '都': { level: 1, book: '當代 1' },
+  '也': { level: 1, book: '當代 1' }, '和': { level: 1, book: '當代 1' }, '跟': { level: 1, book: '當代 1' },
+  '一起': { level: 1, book: '當代 1' }, '非常': { level: 1, book: '當代 1' }, '有點': { level: 1, book: '當代 1' },
+  '天氣': { level: 1, book: '當代 1' }, '台灣': { level: 1, book: '當代 1' }, '臺灣': { level: 1, book: '當代 1' },
+  '美國': { level: 1, book: '當代 1' }, '日本': { level: 1, book: '當代 1' }, '中文': { level: 1, book: '當代 1' },
+
+  '打算': { level: 2, book: '當代 2' }, '計畫': { level: 2, book: '當代 2' }, '旅遊': { level: 2, book: '當代 2' },
+  '百貨公司': { level: 2, book: '當代 2' }, '衣服': { level: 2, book: '當代 2' }, '然後': { level: 2, book: '當代 2' },
+  '雖然': { level: 2, book: '當代 2' }, '但是': { level: 2, book: '當代 2' }, '因為': { level: 2, book: '當代 2' },
+  '所以': { level: 2, book: '當代 2' }, '開心': { level: 2, book: '當代 2' }, '快樂': { level: 2, book: '當代 2' },
+  '運動': { level: 2, book: '當代 2' }, '游泳': { level: 2, book: '當代 2' }, '跑步': { level: 2, book: '當代 2' },
+  '電影': { level: 2, book: '當代 2' }, '音樂': { level: 2, book: '當代 2' }, '照片': { level: 2, book: '當代 2' },
+  '捷運': { level: 2, book: '當代 2' }, '公車': { level: 2, book: '當代 2' }, '火車': { level: 2, book: '當代 2' },
+  '高鐵': { level: 2, book: '當代 2' }, '飛機': { level: 2, book: '當代 2' }, '騎車': { level: 2, book: '當代 2' },
+  '走路': { level: 2, book: '當代 2' }, '方便': { level: 2, book: '當代 2' }, '舒服': { level: 2, book: '當代 2' },
+  '健康': { level: 2, book: '當代 2' }, '生病': { level: 2, book: '當代 2' }, '醫院': { level: 2, book: '當代 2' },
+  '醫生': { level: 2, book: '當代 2' }, '藥': { level: 2, book: '當代 2' }, '問題': { level: 2, book: '當代 2' },
+  '回答': { level: 2, book: '當代 2' }, '練習': { level: 2, book: '當代 2' }, '準備': { level: 2, book: '當代 2' },
+  '考試': { level: 2, book: '當代 2' }, '成績': { level: 2, book: '當代 2' }, '進步': { level: 2, book: '當代 2' },
+  '幫忙': { level: 2, book: '當代 2' }, '介紹': { level: 2, book: '當代 2' }, '認識': { level: 2, book: '當代 2' },
+  '決定': { level: 2, book: '當代 2' }, '希望': { level: 2, book: '當代 2' }, '覺得': { level: 2, book: '當代 2' },
+  '知道': { level: 2, book: '當代 2' }, '明白': { level: 2, book: '當代 2' }, '忘記': { level: 2, book: '當代 2' },
+  '記得': { level: 2, book: '當代 2' }, '開始': { level: 2, book: '當代 2' }, '結束': { level: 2, book: '當代 2' },
+  '正在': { level: 2, book: '當代 2' }, '已經': { level: 2, book: '當代 2' }, '快要': { level: 2, book: '當代 2' },
+  '比': { level: 2, book: '當代 2' }, '更': { level: 2, book: '當代 2' }, '最': { level: 2, book: '當代 2' },
+  '把': { level: 2, book: '當代 2' }, '被': { level: 2, book: '當代 2' }, '過': { level: 2, book: '當代 2' },
+  '著': { level: 2, book: '當代 2' }, '如果': { level: 2, book: '當代 2' }, '要是': { level: 2, book: '當代 2' },
+
+  '環境': { level: 3, book: '當代 3' }, '文化': { level: 3, book: '當代 3' }, '習慣': { level: 3, book: '當代 3' },
+  '經驗': { level: 3, book: '當代 3' }, '機會': { level: 3, book: '當代 3' }, '影響': { level: 3, book: '當代 3' },
+  '發現': { level: 3, book: '當代 3' }, '解決': { level: 3, book: '當代 3' }, '討論': { level: 3, book: '當代 3' },
+  '建議': { level: 3, book: '當代 3' }, '同意': { level: 3, book: '當代 3' }, '反對': { level: 3, book: '當代 3' },
+  '選擇': { level: 3, book: '當代 3' }, '比較': { level: 3, book: '當代 3' }, '特別': { level: 3, book: '當代 3' },
+  '一般': { level: 3, book: '當代 3' }, '差不多': { level: 3, book: '當代 3' }, '不但': { level: 3, book: '當代 3' },
+  '而且': { level: 3, book: '當代 3' }, '即使': { level: 3, book: '當代 3' }, '只要': { level: 3, book: '當代 3' },
+  '除非': { level: 3, book: '當代 3' }, '因此': { level: 3, book: '當代 3' }, '然而': { level: 3, book: '當代 3' },
+  '購物': { level: 3, book: '當代 3' }, '消費': { level: 3, book: '當代 3' }, '交通': { level: 3, book: '當代 3' },
+
+  '購買': { level: 4, book: '當代 4 / 書面', replace: '買' },
+  '前往': { level: 4, book: '當代 4 / 書面', replace: '去' },
+  '享用': { level: 4, book: '當代 4 / 書面', replace: '吃' },
+  '飲用': { level: 4, book: '當代 4 / 書面', replace: '喝' },
+  '詢問': { level: 4, book: '當代 4 / 書面', replace: '問' },
+  '抵達': { level: 4, book: '當代 4 / 書面', replace: '到' },
+  '離開': { level: 3, book: '當代 3', replace: '走' },
+  '挑選': { level: 4, book: '當代 4', replace: '選' },
+  '價格': { level: 3, book: '當代 3', replace: '多少錢' },
+  '費用': { level: 4, book: '當代 4', replace: '錢' },
+  '愉快': { level: 4, book: '當代 4', replace: '高興 / 開心' },
+  '炎熱': { level: 4, book: '當代 4 / 書面', replace: '很熱' },
+  '寒冷': { level: 4, book: '當代 4 / 書面', replace: '很冷' }
+};
+
+const fallbackReplacements = {
+  '購買': '買', '前往': '去', '返回': '回', '觀看': '看', '聆聽': '聽',
+  '閱讀': '看書', '書寫': '寫', '交談': '說話', '協助': '幫忙', '尋求': '找',
+  '獲得': '得到', '遺忘': '忘記', '記憶': '記得', '思索': '想', '喜愛': '喜歡',
+  '厭惡': '不喜歡', '迅速': '很快', '緩慢': '很慢', '昂貴': '很貴', '低廉': '很便宜',
+  '疲憊': '很累', '繁忙': '很忙', '喜悅': '很高興', '憂慮': '擔心', '儘管': '雖然',
+  '然而': '但是', '由於': '因為', '故而': '所以', '假若': '如果', '必須': '要'
+};
+
+function segmentChineseText(text) {
+  const sortedKeys = Object.keys(tbclLexicon).sort((a, b) => b.length - a.length);
+  const tokens = [];
+  let i = 0;
+
+  while (i < text.length) {
+    const ch = text[i];
+    if (/[\s，。！？、；：「」『』（）()《》〈〉—….,!?;:'"\-0-9a-zA-Z]/.test(ch)) {
+      tokens.push({ text: ch, type: 'punct' });
+      i++;
+      continue;
+    }
+
+    let matched = false;
+    for (const key of sortedKeys) {
+      if (text.startsWith(key, i)) {
+        tokens.push({
+          text: key,
+          type: 'word',
+          info: tbclLexicon[key]
+        });
+        i += key.length;
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched) {
+      if (i + 1 < text.length && !/[\s，。！？、；：「」『』（）()《》〈〉—….,!?;:'"\-0-9a-zA-Z]/.test(text[i + 1]) && !tbclLexicon[text[i + 1]]) {
+        const pair = text.slice(i, i + 2);
+        tokens.push({
+          text: pair,
+          type: 'word',
+          info: {
+            level: 4,
+            book: '未收錄 / 4級+',
+            replace: fallbackReplacements[pair] || '建議改用初級常用詞'
+          }
+        });
+        i += 2;
+      } else {
+        tokens.push({
+          text: ch,
+          type: 'word',
+          info: {
+            level: 4,
+            book: '未收錄 / 4級+',
+            replace: fallbackReplacements[ch] || '建議確認漢字等級'
+          }
+        });
+        i++;
+      }
+    }
+  }
+  return tokens;
+}
+
+function analyzeTbclText() {
+  const rawText = $('tbcl-input').value.trim();
+  if (!rawText) {
+    showToast('請先輸入欲檢核的課文或例句！', true);
+    return;
+  }
+
+  const maxLevel = Number($('tbcl-target-level').value);
+  const tokens = segmentChineseText(rawText);
+  const wordTokens = tokens.filter(t => t.type === 'word');
+
+  if (wordTokens.length === 0) {
+    showToast('未偵測到中文詞彙，請輸入中文句子。', true);
+    return;
+  }
+
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  const overlimitMap = new Map();
+
+  wordTokens.forEach(t => {
+    const lv = t.info.level >= 4 ? 4 : t.info.level;
+    counts[lv]++;
+    if (lv > maxLevel) {
+      if (!overlimitMap.has(t.text)) {
+        overlimitMap.set(t.text, t.info);
+      }
+    }
+  });
+
+  const total = wordTokens.length;
+  const pct = n => Math.round((n / total) * 100);
+
+  $('tbcl-stats-grid').innerHTML = `
+    <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+      <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">TBCL 第 1 級 (A1)</div>
+      <div class="text-2xl font-black text-emerald-800 dark:text-emerald-200 mt-1">${counts[1]} <span class="text-xs font-semibold">詞 (${pct(counts[1])}%)</span></div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800">
+      <div class="text-xs font-bold text-blue-700 dark:text-blue-300">TBCL 第 2 級 (A2)</div>
+      <div class="text-2xl font-black text-blue-800 dark:text-blue-200 mt-1">${counts[2]} <span class="text-xs font-semibold">詞 (${pct(counts[2])}%)</span></div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+      <div class="text-xs font-bold text-amber-700 dark:text-amber-300">TBCL 第 3 級 (B1)</div>
+      <div class="text-2xl font-black text-amber-800 dark:text-amber-200 mt-1">${counts[3]} <span class="text-xs font-semibold">詞 (${pct(counts[3])}%)</span></div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800">
+      <div class="text-xs font-bold text-rose-700 dark:text-rose-300">超綱／第 4 級以上</div>
+      <div class="text-2xl font-black text-rose-800 dark:text-rose-200 mt-1">${counts[4]} <span class="text-xs font-semibold">詞 (${pct(counts[4])}%)</span></div>
+    </div>
+  `;
+
+  $('tbcl-tagged-text').innerHTML = tokens.map(t => {
+    if (t.type === 'punct') {
+      return `<span class="text-slate-400 font-bold px-0.5">${esc(t.text)}</span>`;
+    }
+    const lv = t.info.level >= 4 ? 4 : t.info.level;
+    const isOver = lv > maxLevel;
+    const badgeClass = lv === 1
+      ? 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-700'
+      : lv === 2
+      ? 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-950 dark:text-blue-200 dark:border-blue-700'
+      : lv === 3
+      ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-700'
+      : 'bg-rose-100 text-rose-900 border-rose-400 dark:bg-rose-950 dark:text-rose-200 dark:border-rose-700';
+
+    return `<span title="TBCL 第 ${lv >= 4 ? '4+' : lv} 級｜${esc(t.info.book)}${isOver ? '（超出目前設定上限）' : ''}"
+      class="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-lg border text-sm font-bold cursor-help transition hover:scale-105 ${badgeClass} ${isOver ? 'ring-2 ring-rose-500/60' : ''}">
+      <span>${esc(t.text)}</span>
+      <sup class="text-[10px] opacity-75 font-mono">${lv >= 4 ? '4+' : lv}</sup>
+    </span>`;
+  }).join('');
+
+  const overListEl = $('tbcl-overlimit-list');
+  if (overlimitMap.size === 0) {
+    overListEl.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">✅ 太棒了！全篇所有詞彙皆符合「TBCL 第 ${maxLevel} 級」以內標準，無超綱生詞。</p>`;
+  } else {
+    const items = [];
+    overlimitMap.forEach((info, word) => {
+      const suggestion = info.replace || (info.level === 2 ? '屬 TBCL 2 級（可作為本課新生詞教授）' : '建議改用更基礎的常用詞');
+      items.push(`<div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-rose-200/80 dark:border-rose-800/60">
+        <div>
+          <span class="font-black text-rose-700 dark:text-rose-300">${esc(word)}</span>
+          <span class="text-[11px] text-slate-500 ml-1.5">(${esc(info.book)})</span>
+        </div>
+        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">建議 → ${esc(suggestion)}</div>
+      </div>`);
+    });
+    overListEl.innerHTML = items.join('');
+  }
+
+  // 偵測教材語法點
+  const grammarRules = [
+    { pattern: /雖然.+但是/, label: '雖然……但是……（轉折複句）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /因為.+所以/, label: '因為……所以……（因果複句）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /如果.+就/, label: '如果……就……（假設複句）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /不但.+而且/, label: '不但……而且……（遞進複句）', level: 'TBCL 3 級 · 當代中文第 3 冊' },
+    { pattern: /一邊.+一邊/, label: '一邊……一邊……（並列動作）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /正在|在.+[吃喝看聽做買去來]/, label: '正在／在＋V（動作進行）', level: 'TBCL 1–2 級 · 當代中文第 1–2 冊' },
+    { pattern: /跟.+一起/, label: '跟＋N＋一起＋V（伴隨動作）', level: 'TBCL 1 級 · 當代中文第 1 冊' },
+    { pattern: /有點/, label: '有點＋Adj（略微負面程度）', level: 'TBCL 1 級 · 當代中文第 1 冊' },
+    { pattern: /打算/, label: '打算＋V（計畫意圖）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /把/, label: '「把」字句（處置式）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /被/, label: '「被」字句（被動式）', level: 'TBCL 2 級 · 當代中文第 2 冊' },
+    { pattern: /了/, label: '助詞「了」（完成／變化）', level: 'TBCL 1 級 · 當代中文第 1 冊' }
+  ];
+
+  const matchedGrammars = grammarRules.filter(r => r.pattern.test(rawText));
+  const grammarListEl = $('tbcl-grammar-list');
+  if (matchedGrammars.length === 0) {
+    grammarListEl.innerHTML = `<p class="text-slate-500 dark:text-slate-400">未偵測到特定標記句型，屬於基礎陳述句。</p>`;
+  } else {
+    grammarListEl.innerHTML = matchedGrammars.map(g => `
+      <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-indigo-200/80 dark:border-indigo-800/60">
+        <span class="font-bold text-indigo-800 dark:text-indigo-300">${esc(g.label)}</span>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">${esc(g.level)}</span>
+      </div>
+    `).join('');
+  }
+
+  $('tbcl-result-area').classList.remove('hidden');
+}
+
+$('tbcl-analyze-btn').addEventListener('click', () => {
+  analyzeTbclText();
+  showToast('已完成 TBCL 詞彙與語法等級比對！');
+});
+
+$('tbcl-demo-btn').addEventListener('click', () => {
+  $('tbcl-input').value = '今天週末，我打算跟朋友去百貨公司購買衣服，然後一起去餐廳吃飯。雖然天氣有點熱，但是我們都非常開心。';
+  analyzeTbclText();
+  showToast('已載入示範課文並完成分析！');
+});
+
+$('tbcl-clear-btn').addEventListener('click', () => {
+  $('tbcl-input').value = '';
+  $('tbcl-result-area').classList.add('hidden');
+  showToast('已清除分析文本');
+});
+
+$('tbcl-apply-simplify').addEventListener('click', () => {
+  let text = $('tbcl-input').value;
+  let replacedCount = 0;
+  const allReplacements = { ...fallbackReplacements };
+  Object.entries(tbclLexicon).forEach(([k, v]) => {
+    if (v.replace && !v.replace.startsWith('建議') && !v.replace.startsWith('屬')) {
+      allReplacements[k] = v.replace.split('/')[0].trim();
+    }
+  });
+
+  Object.entries(allReplacements).forEach(([hardWord, easyWord]) => {
+    if (text.includes(hardWord)) {
+      text = text.split(hardWord).join(easyWord);
+      replacedCount++;
+    }
+  });
+
+  if (replacedCount > 0) {
+    $('tbcl-input').value = text;
+    analyzeTbclText();
+    showToast(`已自動降級替換 ${replacedCount} 組書面／超綱詞彙！`);
+  } else {
+    showToast('目前文本中沒有可自動替換的預設超綱詞彙', true);
+  }
+});
+
+// 初始化模組四分析
+analyzeTbclText();
+
+// =========================================================
+
+(function() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('text')) {
+    $('tbcl-input').value = p.get('text');
+    analyzeTbclText();
+  }
+})();
+
+</script>
+</body>
+</html>

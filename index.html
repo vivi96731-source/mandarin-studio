@@ -44,10 +44,10 @@ tailwind.config = {
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 flex items-center gap-3">
             <span>華語教學工作坊</span>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-teal-100 border border-white/20">6 Apps 整合版</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-teal-100 border border-white/20">8 Apps 整合版</span>
           </h1>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            整合 GitHub Pages 靜態互動華語備課與教材生成工具
+            整合 GitHub Pages 靜態互動華語備課、標音排版與評量出題工具
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center">
@@ -66,11 +66,11 @@ tailwind.config = {
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
     <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-studio-700 text-white shadow-sm transition cursor-pointer">全部工具 (6)</button>
-        <button type="button" data-filter="worksheet" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">📄 學習單與簡報匯出</button>
+        <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-studio-700 text-white shadow-sm transition cursor-pointer">全部工具 (8)</button>
+        <button type="button" data-filter="worksheet" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">📄 學習單與測驗卷匯出</button>
       </div>
       <div class="relative w-full lg:w-72">
-        <input id="searchInput" type="search" placeholder="搜尋生詞、語法、TBCL、筆順..."
+        <input id="searchInput" type="search" placeholder="搜尋生詞、語法、TBCL、注音、測驗..."
           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-9 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
         <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
       </div>
@@ -121,10 +121,12 @@ const DEFAULT_APPS = [
   { id: 'app-03', num: '03', title: '華語語法點智慧教學簡報生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '簡報製作', tags: ['worksheet'], icon: '📊', desc: '自動辨識語法類型並匹配教學引導流程，即時預覽 16:9 投影片，直接於瀏覽器本機匯出原生 PowerPoint (.pptx)。', url: './tools/grammar-slides.html', canEmbed: true },
   { id: 'app-04', num: '04', title: '教材與國教院 TBCL 等級比對資料庫', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '分級檢核', tags: [], icon: '🔍', desc: '串接國家教育研究院 TBCL 詞語、漢字與語法檢索系統，提供課文自動斷詞、超綱紅字標示與一鍵降級替換建議。', url: './tools/tbcl-checker.html', canEmbed: true },
   { id: 'app-05', num: '05', title: 'Information Gap 資訊差互動工作單生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '口說任務', tags: ['worksheet'], icon: '🗣️', desc: '內建 5 大生活情境模板與可編輯儲存格挖空切換器，並排生成 Student A/B 學習單，支援自動分頁列印與 Word 匯出。', url: './tools/info-gap.html', canEmbed: true },
-  { id: 'app-06', num: '06', title: '漢字書寫與筆順教學工作坊', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '漢字教學', tags: ['worksheet'], icon: '✍️', desc: '整合教育部國字標準字體筆順動畫、電子白板描紅測驗、漢語拼音＋注音自動標註，以及田字格／米字格習字帖匯出。', url: './tools/hanzi-studio.html', canEmbed: true }
+  { id: 'app-06', num: '06', title: '漢字書寫與筆順教學工作坊', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '漢字教學', tags: ['worksheet'], icon: '✍️', desc: '整合教育部國字標準字體筆順動畫、電子白板描紅測驗、漢語拼音＋注音自動標註，以及田字格／米字格習字帖匯出。', url: './tools/hanzi-studio.html', canEmbed: true },
+  { id: 'app-07', num: '07', title: '華語課文雙排注音／拼音標註與生詞表生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '語料排版', tags: ['worksheet'], icon: '🔤', desc: '貼上課文即可一鍵生成「漢字＋漢語拼音」或「漢字＋臺灣注音」雙排對照講義，支援破音字手動校正與生詞表列印匯出。', url: './tools/pinyin-annotator.html', canEmbed: true },
+  { id: 'app-08', num: '08', title: '華語閱讀理解與克漏字測驗卷出題機', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '評量出題', tags: ['worksheet'], icon: '📋', desc: '輸入課文或對話段落，點選關鍵語法詞一鍵挖空生成克漏字，搭配選擇題與重組題模板，自動產出學生卷與教師解答版。', url: './tools/quiz-generator.html', canEmbed: true }
 ];
 
-const STORAGE_KEY = 'mandarin_portal_urls_v3';
+const STORAGE_KEY = 'mandarin_portal_urls_v4';
 let savedUrls = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 let activeFilter = 'all';
 

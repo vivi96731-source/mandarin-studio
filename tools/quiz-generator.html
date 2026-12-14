@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#08 華語閱讀理解與克漏字測驗卷出題機</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white !important; }
+    .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-studio-800 bg-slate-900 text-white px-6 py-4 shadow-md no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold tracking-wider text-teal-300 uppercase">TOOL #08 · 評量與隨堂測驗出題</span>
+        <h1 class="text-xl font-extrabold mt-0.5">📋 華語閱讀理解與克漏字測驗卷出題機</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggleAnswerBtn" onclick="toggleAnswers()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+          👁️ 切換：目前為「學生測驗卷」
+        </button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition cursor-pointer">
+          🖨️ 列印 / 匯出 PDF 考卷
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 左側設定與出題區 -->
+    <section class="lg:col-span-5 space-y-5 no-print">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="font-bold text-slate-900">1. 第一大題：克漏字選詞填空</h2>
+        <input id="examTitle" type="text" value="華語文隨堂評量測驗卷（中級）"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">輸入短文（請將要挖空的詞用「中括號」括起來，例如：[雖然]）</label>
+          <textarea id="clozeSource" rows="6"
+            class="w-full rounded-xl border border-slate-300 p-3 text-sm leading-relaxed">[雖然]今天下著大雨，[但是]大家還是準時來上課了。老師[一]進教室，就看到同學們正在[認真]地複習生詞。老師覺得非常[感動]，決定下課後請大家喝珍珠奶茶。
+          </textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">額外干擾選項（用頓號「、」隔開，增加難度）</label>
+          <input id="distractors" type="text" value="因為、所以、緊張、難過"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+        </div>
+        <button onclick="renderExam()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition cursor-pointer">
+          🔄 更新克漏字題目
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-900">2. 第二大題：語法與閱讀選擇題</h2>
+          <button onclick="addMcq()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">+ 新增一題</button>
+        </div>
+        <div id="mcqEditorList" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- 右側測驗卷預覽 -->
+    <section class="lg:col-span-7">
+      <div class="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm print-sheet space-y-7">
+        <div class="text-center border-b-2 border-slate-800 pb-4 space-y-2">
+          <h2 id="previewExamTitle" class="text-2xl font-black text-slate-900">華語文隨堂評量測驗卷（中級）</h2>
+          <div class="flex justify-center gap-6 text-xs text-slate-600 pt-1">
+            <span>班級：____________</span>
+            <span>姓名：____________</span>
+            <span>學號：____________</span>
+            <span>得分：________</span>
+          </div>
+        </div>
+
+        <!-- 一、克漏字 -->
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">一、綜合測驗（克漏字選詞填空）：請從選項中選出最適當的詞語填入空格。</h3>
+          <div id="wordBankBox" class="p-3.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold flex flex-wrap gap-3"></div>
+          <div id="clozePassageBox" class="text-base leading-loose text-slate-800 pt-1"></div>
+        </div>
+
+        <!-- 二、選擇題 -->
+        <div class="space-y-4 pt-2 border-t border-slate-200">
+          <h3 class="text-base font-extrabold text-slate-900">二、語法與文意理解選擇題：</h3>
+          <div id="mcqPreviewList" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+let showAnswers = false;
+let mcqs = [
+  {
+    q: '根據上文，為什麼老師覺得非常感動？',
+    options: ['因為同學們買了珍珠奶茶', '因為雖然下大雨，大家還是準時來上課', '因為今天不用考試', '因為教室很乾淨'],
+    ans: 'B'
+  },
+  {
+    q: '下列哪一個句子的「一……就……」用法最正確？',
+    options: ['我一回家，就開始寫功課。', '他一喜歡吃蘋果，就每天吃。', '昨天一冷，今天就熱。', '我一去臺灣，就明年。'],
+    ans: 'A'
+  }
+];
+
+function toggleAnswers() {
+  showAnswers = !showAnswers;
+  const btn = document.getElementById('toggleAnswerBtn');
+  if (showAnswers) {
+    btn.textContent = '✅ 切換：目前為「教師解答版」';
+    btn.className = 'px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition cursor-pointer';
+  } else {
+    btn.textContent = '👁️ 切換：目前為「學生測驗卷」';
+    btn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition cursor-pointer';
+  }
+  renderExam();
+}
+
+function renderMcqEditors() {
+  const container = document.getElementById('mcqEditorList');
+  container.innerHTML = mcqs.map((item, i) => `
+    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
+      <div class="flex justify-between font-bold">
+        <span>第 ${i + 1} 題</span>
+        <button onclick="removeMcq(${i})" class="text-rose-600 hover:underline cursor-pointer">刪除</button>
+      </div>
+      <input type="text" value="${item.q}" onchange="mcqs[${i}].q=this.value;renderExam()" class="w-full rounded border border-slate-300 px-2 py-1">
+      <div class="grid grid-cols-2 gap-1.5">
+        ${item.options.map((opt, oi) => `
+          <input type="text" value="${opt}" onchange="mcqs[${i}].options[${oi}]=this.value;renderExam()" class="rounded border border-slate-300 px-2 py-1">
+        `).join('')}
+      </div>
+      <div class="flex items-center gap-2">
+        <span>正解：</span>
+        <select onchange="mcqs[${i}].ans=this.value;renderExam()" class="rounded border border-slate-300 px-2 py-0.5 font-bold">
+          ${['A','B','C','D'].map(l => `<option value="${l}" ${item.ans===l?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addMcq() {
+  mcqs.push({ q: '請輸入新的題目敘述...', options: ['選項A', '選項B', '選項C', '選項D'], ans: 'A' });
+  renderMcqEditors();
+  renderExam();
+}
+
+function removeMcq(idx) {
+  mcqs.splice(idx, 1);
+  renderMcqEditors();
+  renderExam();
+}
+
+function renderExam() {
+  document.getElementById('previewExamTitle').textContent = document.getElementById('examTitle').value;
+  const raw = document.getElementById('clozeSource').value;
+  const distractors = document.getElementById('distractors').value.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+
+  const answers = [];
+  let idx = 0;
+  const passageHtml = raw.replace(/\[([^\]]+)\]/g, (_, word) => {
+    idx++;
+    answers.push(word);
+    if (showAnswers) {
+      return `<span class="inline-block border-b-2 border-rose-600 text-rose-600 font-extrabold px-2 mx-1">(${idx}) ${word}</span>`;
+    }
+    return `<span class="inline-block border-b-2 border-slate-800 font-bold px-4 mx-1 text-slate-500">(${idx}) ______</span>`;
+  });
+
+  // 混合選項庫並打亂排序
+  const allChoices = [...new Set([...answers, ...distractors])].sort();
+  const letters = ['(A)', '(B)', '(C)', '(D)', '(E)', '(F)', '(G)', '(H)', '(I)', '(J)'];
+  document.getElementById('wordBankBox').innerHTML = allChoices.map((w, i) => `<span>${letters[i] || ''} ${w}</span>`).join('');
+  document.getElementById('clozePassageBox').innerHTML = passageHtml;
+
+  // 選擇題預覽
+  const mcqHtml = mcqs.map((m, i) => `
+    <div class="space-y-1.5 text-sm">
+      <p class="font-bold text-slate-900">
+        <span class="inline-block w-12 text-center border-b border-slate-800 mr-1 font-extrabold ${showAnswers ? 'text-rose-600' : 'text-transparent'}">${showAnswers ? m.ans : 'A'}</span>
+        ${i + 1}. ${m.q}
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 pl-6 text-slate-700">
+        <div>(A) ${m.options[0] || ''}</div>
+        <div>(B) ${m.options[1] || ''}</div>
+        <div>(C) ${m.options[2] || ''}</div>
+        <div>(D) ${m.options[3] || ''}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('mcqPreviewList').innerHTML = mcqHtml;
+}
+
+renderMcqEditors();
+renderExam();
+</script>
+</body>
+</html>

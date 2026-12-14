@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#07 華語課文雙排注音／拼音標註與生詞表生成器</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/pinyin-pro"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+  ruby { ruby-align: center; margin: 0 3px; line-height: 2.6; }
+  rt { font-size: 0.58em; color: #0f766e; font-weight: 600; letter-spacing: 0.02em; }
+  .zhuyin-rt { font-family: 'Bopomofo', 'Noto Sans TC', sans-serif; font-size: 0.52em; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white !important; }
+    .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-teal-800 text-white px-6 py-4 shadow-md no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold tracking-wider text-teal-200 uppercase">TOOL #07 · 語料排版與講義製作</span>
+        <h1 class="text-xl font-extrabold mt-0.5">🔤 華語課文雙排注音／拼音標註與生詞表生成器</h1>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-white text-teal-900 text-xs font-extrabold hover:bg-teal-50 transition cursor-pointer">🖨️ 列印 / 匯出 PDF 講義</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 左側輸入與控制區 -->
+    <section class="lg:col-span-5 space-y-5 no-print">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-900">1. 輸入課文或閱讀短文</h2>
+          <button onclick="loadSample()" class="text-xs text-teal-700 font-bold hover:underline cursor-pointer">載入範例課文</button>
+        </div>
+        <input id="lessonTitle" type="text" value="第三課：週末去淡水看夕陽" placeholder="講義標題..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <textarea id="sourceText" rows="7" placeholder="請貼上華語課文內容..."
+          class="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500">這個週末天氣很好，我和朋友決定搭捷運去淡水老街逛逛。我們先吃了有名的阿給和魚丸湯，接著走到河邊散步。傍晚的時候，夕陽把整片海面染成了金黃色，風景美極了！</textarea>
+        
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">標音系統選擇</label>
+            <select id="phoneticMode" onchange="generatePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50">
+              <option value="pinyin">漢語拼音 (Hànyǔ Pīnyīn)</option>
+              <option value="zhuyin">臺灣注音符號 (ㄅㄆㄇㄈ)</option>
+              <option value="both">拼音 ＋ 注音雙對照</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">字體大小</label>
+            <select id="fontSizeSelect" onchange="generatePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50">
+              <option value="text-xl">標準閱讀 (20px)</option>
+              <option value="text-2xl" selected>初級大字版 (24px)</option>
+              <option value="text-3xl">白板投影版 (30px)</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="generatePreview()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+          ✨ 立即生成標音講義
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">2. 課文重點生詞表（每行一個詞）</h2>
+        <p class="text-xs text-slate-500">輸入生詞後將自動附上拼音／注音，並排版於講義下方。</p>
+        <textarea id="vocabListInput" rows="5" placeholder="例如：&#10;決定&#10;捷運&#10;散步&#10;夕陽"
+          class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">決定
+捷運
+老街
+散步
+傍晚
+夕陽</textarea>
+        <button onclick="generatePreview()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+          🔄 更新生詞表
+        </button>
+      </div>
+    </section>
+
+    <!-- 右側講義預覽區 -->
+    <section class="lg:col-span-7">
+      <div class="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm print-area space-y-6">
+        <div class="border-b-2 border-teal-700 pb-3 flex items-end justify-between">
+          <div>
+            <p class="text-xs font-bold text-teal-700 tracking-wider">華語閱讀與標音講義</p>
+            <h2 id="previewTitle" class="text-2xl font-extrabold text-slate-900 mt-1">第三課：週末去淡水看夕陽</h2>
+          </div>
+          <div class="text-xs text-slate-500">姓名：______________　日期：__________</div>
+        </div>
+
+        <div class="bg-teal-50/60 border border-teal-100 rounded-xl px-4 py-2 text-xs text-teal-800 no-print">
+          💡 提示：點擊預覽區中任何一個字的「上方標音」，可直接手動修改破音字讀音！
+        </div>
+
+        <div id="annotatedOutput" class="text-2xl text-slate-900 tracking-wide"></div>
+
+        <div id="vocabTableSection" class="pt-4 border-t border-slate-200 space-y-3">
+          <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span>📌 本課重點生詞表</span>
+          </h3>
+          <div id="vocabGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+const { pinyin } = pinyinPro;
+
+// 簡易拼音轉注音對照核心（涵蓋常見音節）
+const PINYIN_TO_ZHUYIN_INITIALS = {
+  zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ',
+  b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ',
+  g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', y: '', w: ''
+};
+const TONE_MARKS = { '1': '', '2': 'ˊ', '3': 'ˇ', '4': 'ˋ', '5': '˙' };
+
+function pinyinToZhuyinApprox(pyNum) {
+  // 使用內建音節映射表轉換常見字音
+  const map = {
+    'zhe4': 'ㄓㄜˋ', 'ge5': 'ㄍㄜ˙', 'zhou1': 'ㄓㄡ', 'mo4': 'ㄇㄛˋ', 'tian1': 'ㄊㄧㄢ', 'qi4': 'ㄑㄧˋ',
+    'hen3': 'ㄏㄣˇ', 'hao3': 'ㄏㄠˇ', 'wo3': 'ㄨㄛˇ', 'han4': 'ㄏㄢˋ', 'he2': 'ㄏㄜˊ', 'peng2': 'ㄆㄥˊ',
+    'you3': 'ㄧㄡˇ', 'jue2': 'ㄐㄩㄝˊ', 'ding4': 'ㄉㄧㄥˋ', 'da1': 'ㄉㄚ', 'jie2': 'ㄐㄧㄝˊ', 'yun4': 'ㄩㄣˋ',
+    'qu4': 'ㄑㄩˋ', 'dan4': 'ㄉㄢˋ', 'shui3': 'ㄕㄨㄟˇ', 'lao3': 'ㄌㄠˇ', 'jie1': 'ㄐㄧㄝ', 'guang4': 'ㄍㄨㄤˋ',
+    'men5': 'ㄇㄣ˙', 'xian1': 'ㄒㄧㄢ', 'chi1': 'ㄔ', 'le5': 'ㄌㄜ˙', 'ming2': 'ㄇㄧㄥˊ', 'de5': 'ㄉㄜ˙',
+    'a1': 'ㄚ', 'gei3': 'ㄍㄟˇ', 'yu2': 'ㄩˊ', 'wan2': 'ㄨㄢˊ', 'tang1': 'ㄊㄤ', 'jie1': 'ㄐㄧㄝ',
+    'zhe5': 'ㄓㄜ˙', 'zou3': 'ㄗㄡˇ', 'dao4': 'ㄉㄠˋ', 'bian1': 'ㄅㄧㄢ', 'san4': 'ㄙㄢˋ', 'bu4': 'ㄅㄨˋ',
+    'bang4': 'ㄅㄤˋ', 'wan3': 'ㄨㄢˇ', 'shi2': 'ㄕˊ', 'hou4': 'ㄏㄡˋ', 'xi1': 'ㄒㄧ', 'yang2': 'ㄧㄤˊ',
+    'ba3': 'ㄅㄚˇ', 'zheng3': 'ㄓㄥˇ', 'pian4': 'ㄆㄧㄢˋ', 'hai3': 'ㄏㄞˇ', 'mian4': 'ㄇㄧㄢˋ', 'ran3': 'ㄖㄢˇ',
+    'cheng2': 'ㄔㄥˊ', 'jin1': 'ㄐㄧㄣ', 'huang2': 'ㄏㄨㄤˊ', 'se4': 'ㄙㄜˋ', 'feng1': 'ㄈㄥ', 'jing3': 'ㄐㄧㄥˇ',
+    'mei3': 'ㄇㄟˇ', 'ji2': 'ㄐㄧˊ'
+  };
+  const key = pyNum.toLowerCase().replace('ü', 'v');
+  return map[key] || pyNum;
+}
+
+function getAnnotation(char, mode) {
+  const py = pinyin(char);
+  const pyNum = pinyin(char, { toneType: 'num' });
+  const zy = pinyinToZhuyinApprox(pyNum);
+  if (mode === 'pinyin') return py;
+  if (mode === 'zhuyin') return zy;
+  return `${py} (${zy})`;
+}
+
+function editRt(el) {
+  const current = el.textContent;
+  const next = prompt('修改此字的上方標音（破音字校正）：', current);
+  if (next !== null && next.trim() !== '') {
+    el.textContent = next.trim();
+  }
+}
+
+function generatePreview() {
+  const title = document.getElementById('lessonTitle').value;
+  const text = document.getElementById('sourceText').value;
+  const mode = document.getElementById('phoneticMode').value;
+  const fontSize = document.getElementById('fontSizeSelect').value;
+
+  document.getElementById('previewTitle').textContent = title || '華語閱讀講義';
+  const output = document.getElementById('annotatedOutput');
+  output.className = `${fontSize} text-slate-900 tracking-wide leading-loose`;
+
+  let html = '';
+  for (const ch of text) {
+    if (ch === '\n') {
+      html += '<br>';
+    } else if (/[\u4e00-\u9fa5]/.test(ch)) {
+      const ann = getAnnotation(ch, mode);
+      html += `<ruby>${ch}<rt onclick="editRt(this)" class="cursor-pointer hover:bg-amber-100 rounded px-0.5" title="點擊修改讀音">${ann}</rt></ruby>`;
+    } else {
+      html += `<span class="mx-0.5">${ch}</span>`;
+    }
+  }
+  output.innerHTML = html;
+
+  // 生詞表
+  const vocabLines = document.getElementById('vocabListInput').value
+    .split('\n')
+    .map(w => w.trim())
+    .filter(Boolean);
+  const vocabGrid = document.getElementById('vocabGrid');
+  if (vocabLines.length === 0) {
+    document.getElementById('vocabTableSection').classList.add('hidden');
+  } else {
+    document.getElementById('vocabTableSection').classList.remove('hidden');
+    vocabGrid.innerHTML = vocabLines.map((word, idx) => {
+      const py = pinyin(word);
+      return `
+        <div class="border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between bg-slate-50/70">
+          <div>
+            <span class="text-xs font-mono text-slate-400 mr-1">${idx + 1}.</span>
+            <strong class="text-base font-bold text-slate-900">${word}</strong>
+          </div>
+          <span class="text-xs font-semibold text-teal-700">${py}</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function loadSample() {
+  document.getElementById('lessonTitle').value = '第四課：臺灣的夜市文化';
+  document.getElementById('sourceText').value = '夜市是臺灣非常有特色的文化。每天晚上，街上都熱鬧極了！不但有珍珠奶茶、臭豆腐等傳統小吃，還有許多好玩的遊戲攤位。';
+  document.getElementById('vocabListInput').value = '特色\n熱鬧\n不但\n傳統\n小吃\n攤位';
+  generatePreview();
+}
+
+generatePreview();
+</script>
+</body>
+</html>

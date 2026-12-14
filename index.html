@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教學工作坊 · 數位備課系統整合入口</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace']
+      },
+      colors: {
+        studio: {
+          50: '#f3f7fa',
+          100: '#e5eef4',
+          500: '#2d6a8e',
+          600: '#245573',
+          700: '#1c435b',
+          800: '#163548',
+          900: '#0f2330'
+        }
+      }
+    }
+  }
+}
+</script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+  <header class="bg-gradient-to-r from-studio-900 via-studio-800 to-teal-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-teal-300">
+            <span class="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            MANDARIN TEACHING PORTAL · 數位華語備課系統總入口
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 flex items-center gap-3">
+            <span>華語教學工作坊</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-teal-100 border border-white/20">10 Apps 整合版</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            整合 GitHub Pages 靜態互動備課工具與 Streamlit Cloud Python 語料／測驗分析應用程式
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center">
+          <button id="wakeStreamlitBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/30 text-rose-100 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <span>⚡ 喚醒 Streamlit 服務</span>
+          </button>
+          <button id="configModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-300/30 text-teal-100 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <span>⚙️ 管理應用程式網址</span>
+          </button>
+          <button id="themeToggle" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">深色模式</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-studio-700 text-white shadow-sm transition cursor-pointer">全部工具 (10)</button>
+        <button type="button" data-filter="github" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🌐 GitHub HTML 工具 (6)</button>
+        <button type="button" data-filter="streamlit" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🐍 Streamlit Python 工具 (4)</button>
+        <button type="button" data-filter="worksheet" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">📄 學習單與簡報匯出</button>
+      </div>
+      <div class="relative w-full lg:w-72">
+        <input id="searchInput" type="search" placeholder="搜尋生詞、語法、TBCL、筆順、聽力..."
+          class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-9 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+      </div>
+    </section>
+
+    <section id="appsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+    <section id="embedViewerSection" class="hidden bg-white dark:bg-slate-900 border-2 border-teal-600 dark:border-teal-500 rounded-2xl overflow-hidden shadow-lg">
+      <div class="bg-slate-100 dark:bg-slate-800 px-5 py-3 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded-md bg-teal-600 text-white text-xs font-extrabold">內嵌工作視窗</span>
+          <strong id="embedTitle" class="text-sm font-bold"></strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="embedExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold hover:bg-slate-50 transition">↗ 新分頁開啟</a>
+          <button id="closeEmbedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">✕ 關閉預覽</button>
+        </div>
+      </div>
+      <iframe id="embedFrame" src="about:blank" class="w-full h-[760px] bg-white" title="備課工具內嵌視窗"></iframe>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>華語教學工作坊 · 數位備課系統整合入口 ｜ Hosted on GitHub Pages & Streamlit Community Cloud</p>
+  </footer>
+
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold">⚙️ 獨立應用程式網址管理</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">在此填入各個 GitHub HTML 相對路徑或 Streamlit Cloud 公開網址（設定會自動儲存於瀏覽器）。</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-slate-500 hover:text-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div id="configFormList" class="p-6 overflow-y-auto space-y-4 flex-1"></div>
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950 rounded-b-2xl">
+        <button id="resetUrlsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold hover:bg-slate-300 transition cursor-pointer">恢復預設範例路徑</button>
+        <button id="saveUrlsBtn" type="button" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">💾 儲存並套用設定</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DEFAULT_APPS = [
+  { id: 'app-01', num: '01', title: '華語生詞五階段投影片 Prompt 生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '生詞教學', tags: ['worksheet'], icon: '📝', desc: '依據資深華語教師視角與語意類型判斷，自動生成涵蓋「呈現、引導理解、操練、應用、延伸」五階段的完整 LLM 備課指令。', url: './tools/vocab-prompt.html', canEmbed: true },
+  { id: 'app-02', num: '02', title: '華語語法點 AI 示意圖／影片生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '多媒體素材', tags: [], icon: '🎨', desc: '自動分析例句中的動作詞與時間順序線索，評估單圖或短影片適合度，並產生無文字幹擾的英文生圖／生影片 Prompt。', url: './tools/visual-prompt.html', canEmbed: true },
+  { id: 'app-03', num: '03', title: '華語語法點智慧教學簡報生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '簡報製作', tags: ['worksheet'], icon: '📊', desc: '自動辨識語法類型並匹配教學引導流程，即時預覽 16:9 投影片，直接於瀏覽器本機匯出原生 PowerPoint (.pptx)。', url: './tools/grammar-slides.html', canEmbed: true },
+  { id: 'app-04', num: '04', title: '教材與國教院 TBCL 等級比對資料庫', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '分級檢核', tags: [], icon: '🔍', desc: '串接國家教育研究院 TBCL 詞語、漢字與語法檢索系統，提供課文自動斷詞、超綱紅字標示與一鍵降級替換建議。', url: './tools/tbcl-checker.html', canEmbed: true },
+  { id: 'app-05', num: '05', title: 'Information Gap 資訊差互動工作單生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '口說任務', tags: ['worksheet'], icon: '🗣️', desc: '內建 5 大生活情境模板與可編輯儲存格挖空切換器，並排生成 Student A/B 學習單，支援自動分頁列印與 Word 匯出。', url: './tools/info-gap.html', canEmbed: true },
+  { id: 'app-06', num: '06', title: '漢字書寫與筆順教學工作坊', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '漢字教學', tags: ['worksheet'], icon: '✍️', desc: '整合教育部國字標準字體筆順動畫、電子白板描紅測驗、漢語拼音＋注音自動標註，以及田字格／米字格習字帖匯出。', url: './tools/hanzi-studio.html', canEmbed: true },
+  { id: 'app-07', num: '07', title: 'TBCL 分級閱讀文本智慧改寫器', platform: 'streamlit', platformLabel: 'Streamlit Cloud · Python', category: '文本改寫', tags: ['worksheet'], icon: '📚', desc: '輸入新聞或真實語料，由 Python 後端依據 TBCL 1–7 級詞表自動調整句長與詞彙難度，生成多程度分級閱讀講義。', url: 'https://your-tbcl-rewriter.streamlit.app', canEmbed: false },
+  { id: 'app-08', num: '08', title: '課文生詞詞頻分析與雙排注音／拼音標註器', platform: 'streamlit', platformLabel: 'Streamlit Cloud · Python', category: '語料處理', tags: ['worksheet'], icon: '🔤', desc: '運用 Python 中文斷詞與多音字消歧義模型，批次統計生詞出現頻率，並一鍵匯出附漢語拼音與臺灣注音的 Word 講義。', url: 'https://your-pinyin-annotator.streamlit.app', canEmbed: false },
+  { id: 'app-09', num: '09', title: '華語聽力克漏字與語音測驗自動出題機', platform: 'streamlit', platformLabel: 'Streamlit Cloud · Python', category: '聽力評量', tags: ['worksheet'], icon: '🎧', desc: '貼上課堂對話即可自動生成語音朗讀 MP3 檔，並依設定比例挖空關鍵語法詞，產出隨堂聽力測驗卷與教師解答。', url: 'https://your-listening-quiz.streamlit.app', canEmbed: false },
+  { id: 'app-10', num: '10', title: '學習者語法偏誤語料分析與回饋儀表板', platform: 'streamlit', platformLabel: 'Streamlit Cloud · Python', category: '教學診斷', tags: [], icon: '📈', desc: '上傳學生作文或作業紀錄（CSV/Excel），自動歸類「把字句、補語、了」等常見偏誤類型並產生視覺化教學補強報表。', url: 'https://your-error-dashboard.streamlit.app', canEmbed: false }
+];
+
+const STORAGE_KEY = 'mandarin_portal_urls_v1';
+let savedUrls = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let activeFilter = 'all';
+
+function getAppsWithUrls() {
+  return DEFAULT_APPS.map(app => ({ ...app, url: savedUrls[app.id] || app.url }));
+}
+
+function renderApps() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const apps = getAppsWithUrls().filter(app => {
+    const matchFilter = activeFilter === 'all' || app.platform === activeFilter || (app.tags && app.tags.includes(activeFilter));
+    const matchQuery = !query || app.title.toLowerCase().includes(query) || app.desc.toLowerCase().includes(query) || app.category.toLowerCase().includes(query);
+    return matchFilter && matchQuery;
+  });
+
+  const grid = document.getElementById('appsGrid');
+  if (apps.length === 0) {
+    grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-500 dark:text-slate-400">找不到符合條件的備課應用程式。</div>';
+    return;
+  }
+
+  grid.innerHTML = apps.map(app => {
+    const isStreamlit = app.platform === 'streamlit';
+    const badgeStyle = isStreamlit
+      ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
+      : 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800';
+
+    return `
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500/60 transition flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${badgeStyle}">${app.platformLabel}</span>
+            <span class="text-xs font-mono font-bold text-slate-400">#${app.num} · ${app.category}</span>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl shrink-0">${app.icon}</div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${app.title}</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${app.desc}</p>
+        </div>
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+          <a href="${app.url}" target="_blank" rel="noopener noreferrer"
+            class="flex-1 py-2.5 px-3 rounded-xl ${isStreamlit ? 'bg-rose-600 hover:bg-rose-700' : 'bg-studio-700 hover:bg-studio-800'} text-white text-xs font-bold text-center shadow-sm transition">
+            ↗ 開啟應用程式
+          </a>
+          ${app.canEmbed ? `
+            <button type="button" onclick="openEmbedViewer('${app.id}')"
+              class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+              🖥️ 頁內預覽
+            </button>
+          ` : `
+            <span class="py-2.5 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-400">獨立分頁</span>
+          `}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function openEmbedViewer(appId) {
+  const app = getAppsWithUrls().find(a => a.id === appId);
+  if (!app) return;
+  const viewer = document.getElementById('embedViewerSection');
+  document.getElementById('embedTitle').textContent = `${app.num}. ${app.title}`;
+  document.getElementById('embedExternalLink').href = app.url;
+  document.getElementById('embedFrame').src = app.url;
+  viewer.classList.remove('hidden');
+  viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('closeEmbedBtn').addEventListener('click', () => {
+  document.getElementById('embedViewerSection').classList.add('hidden');
+  document.getElementById('embedFrame').src = 'about:blank';
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.className = b.dataset.filter === activeFilter
+        ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-studio-700 text-white shadow-sm transition cursor-pointer'
+        : 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer';
+    });
+    renderApps();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', renderApps);
+
+document.getElementById('wakeStreamlitBtn').addEventListener('click', () => {
+  const stApps = getAppsWithUrls().filter(a => a.platform === 'streamlit' && a.url.startsWith('http'));
+  stApps.forEach(app => fetch(app.url, { mode: 'no-cors' }).catch(() => {}));
+  alert(`已向 ${stApps.length} 個 Streamlit Cloud 應用程式發送喚醒請求，約 10–15 秒後點擊開啟即可快速載入！`);
+});
+
+const configModal = document.getElementById('configModal');
+document.getElementById('configModalBtn').addEventListener('click', () => {
+  const apps = getAppsWithUrls();
+  document.getElementById('configFormList').innerHTML = apps.map(app => `
+    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+      <div class="flex items-center justify-between text-xs">
+        <strong class="font-bold text-slate-800 dark:text-slate-200">#${app.num} ${app.title}</strong>
+        <span class="text-slate-400">${app.platformLabel}</span>
+      </div>
+      <input type="text" data-url-id="${app.id}" value="${app.url}"
+        class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+    </div>
+  `).join('');
+  configModal.classList.remove('hidden');
+});
+
+document.getElementById('closeModalBtn').addEventListener('click', () => configModal.classList.add('hidden'));
+document.getElementById('saveUrlsBtn').addEventListener('click', () => {
+  const nextUrls = {};
+  document.querySelectorAll('[data-url-id]').forEach(inp => {
+    const val = inp.value.trim();
+    if (val) nextUrls[inp.dataset.urlId] = val;
+  });
+  savedUrls = nextUrls;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(savedUrls));
+  configModal.classList.add('hidden');
+  renderApps();
+});
+document.getElementById('resetUrlsBtn').addEventListener('click', () => {
+  localStorage.removeItem(STORAGE_KEY);
+  savedUrls = {};
+  configModal.classList.add('hidden');
+  renderApps();
+});
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('themeLabel').textContent = isDark ? '淺色模式' : '深色模式';
+});
+renderApps();
+</script>
+</body>
+</html>

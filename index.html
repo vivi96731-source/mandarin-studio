@@ -116,15 +116,15 @@ tailwind.config = {
 
 <script>
 const DEFAULT_APPS = [
-  { id: 'app-01', num: '01', title: '華語生詞五階段投影片 Prompt 生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '生詞教學', tags: ['worksheet'], icon: '📝', desc: '依據資深華語教師視角與語意類型判斷，自動生成涵蓋「呈現、引導理解、操練、應用、延伸」五階段的完整 LLM 備課指令。', url: './vocab-prompt.html', canEmbed: true },
-  { id: 'app-02', num: '02', title: '華語語法點 AI 示意圖／影片生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '多媒體素材', tags: [], icon: '🎨', desc: '自動分析例句中的動作詞與時間順序線索，評估單圖或短影片適合度，並產生無文字幹擾的英文生圖／生影片 Prompt。', url: './visual-prompt.html', canEmbed: true },
-  { id: 'app-03', num: '03', title: '華語語法點智慧教學簡報生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '簡報製作', tags: ['worksheet'], icon: '📊', desc: '自動辨識語法類型並匹配教學引導流程，即時預覽 16:9 投影片，直接於瀏覽器本機匯出原生 PowerPoint (.pptx)。', url: './grammar-slides.html', canEmbed: true },
-  { id: 'app-04', num: '04', title: '教材與國教院 TBCL 等級比對資料庫', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '分級檢核', tags: [], icon: '🔍', desc: '串接國家教育研究院 TBCL 詞語、漢字與語法檢索系統，提供課文自動斷詞、超綱紅字標示與一鍵降級替換建議。', url: './tbcl-checker.html', canEmbed: true },
-  { id: 'app-05', num: '05', title: 'Information Gap 資訊差互動工作單生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '口說任務', tags: ['worksheet'], icon: '🗣️', desc: '內建 5 大生活情境模板與可編輯儲存格挖空切換器，並排生成 Student A/B 學習單，支援自動分頁列印與 Word 匯出。', url: './info-gap.html', canEmbed: true },
-  { id: 'app-06', num: '06', title: '漢字書寫與筆順教學工作坊', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '漢字教學', tags: ['worksheet'], icon: '✍️', desc: '整合教育部國字標準字體筆順動畫、電子白板描紅測驗、漢語拼音＋注音自動標註，以及田字格／米字格習字帖匯出。', url: './hanzi-studio.html', canEmbed: true }
+  { id: 'app-01', num: '01', title: '華語生詞五階段投影片 Prompt 生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '生詞教學', tags: ['worksheet'], icon: '📝', desc: '依據資深華語教師視角與語意類型判斷，自動生成涵蓋「呈現、引導理解、操練、應用、延伸」五階段的完整 LLM 備課指令。', url: './tools/vocab-prompt.html', canEmbed: true },
+  { id: 'app-02', num: '02', title: '華語語法點 AI 示意圖／影片生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '多媒體素材', tags: [], icon: '🎨', desc: '自動分析例句中的動作詞與時間順序線索，評估單圖或短影片適合度，並產生無文字幹擾的英文生圖／生影片 Prompt。', url: './tools/visual-prompt.html', canEmbed: true },
+  { id: 'app-03', num: '03', title: '華語語法點智慧教學簡報生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '簡報製作', tags: ['worksheet'], icon: '📊', desc: '自動辨識語法類型並匹配教學引導流程，即時預覽 16:9 投影片，直接於瀏覽器本機匯出原生 PowerPoint (.pptx)。', url: './tools/grammar-slides.html', canEmbed: true },
+  { id: 'app-04', num: '04', title: '教材與國教院 TBCL 等級比對資料庫', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '分級檢核', tags: [], icon: '🔍', desc: '串接國家教育研究院 TBCL 詞語、漢字與語法檢索系統，提供課文自動斷詞、超綱紅字標示與一鍵降級替換建議。', url: './tools/tbcl-checker.html', canEmbed: true },
+  { id: 'app-05', num: '05', title: 'Information Gap 資訊差互動工作單生成器', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '口說任務', tags: ['worksheet'], icon: '🗣️', desc: '內建 5 大生活情境模板與可編輯儲存格挖空切換器，並排生成 Student A/B 學習單，支援自動分頁列印與 Word 匯出。', url: './tools/info-gap.html', canEmbed: true },
+  { id: 'app-06', num: '06', title: '漢字書寫與筆順教學工作坊', platform: 'github', platformLabel: 'GitHub Pages · HTML', category: '漢字教學', tags: ['worksheet'], icon: '✍️', desc: '整合教育部國字標準字體筆順動畫、電子白板描紅測驗、漢語拼音＋注音自動標註，以及田字格／米字格習字帖匯出。', url: './tools/hanzi-studio.html', canEmbed: true }
 ];
 
-const STORAGE_KEY = 'mandarin_portal_urls_v2';
+const STORAGE_KEY = 'mandarin_portal_urls_v3';
 let savedUrls = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 let activeFilter = 'all';
 
